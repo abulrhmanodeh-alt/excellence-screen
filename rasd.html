@@ -6,7 +6,7 @@
 <meta name="description" content="رصد نقاط طلاب مسابقة التميز."><meta name="robots" content="noindex"><meta name="theme-color" content="#0a1a1e">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
 header{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--edge);position:sticky;top:0;background:rgba(10,26,30,.92);backdrop-filter:blur(8px);z-index:5}
 header h1{font-size:20px}header .sub{color:var(--chalk-3);font-size:13px;font-weight:700}
@@ -57,7 +57,7 @@ td.p{color:var(--mint);font-weight:800}
 <div id="done" role="status" aria-live="assertive"><div class="box"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="70"/><path d="M48 82 L71 104 L114 58"/></svg><h2>تم الرصد بنجاح</h2><p id="doneTxt"></p></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { $, esc, DATA, CLASSES, PTS_MIN, PTS_MAX, today, store, shortClass, submitRecord, listenRecords, listenObservers, listenTeachers } from "./app.js";
+import { $, esc, DATA, CLASSES, PTS_MIN, PTS_MAX, today, store, shortClass, submitRecord, listenRecords, listenObservers, listenTeachers } from "./app.js?v=3";
 let ci=-1, sel=new Set(), observer="";
 let tt; function toast(t,bad){const e=$("toast");e.textContent=t;e.className="toast show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",3800);}
 // الراصد

@@ -6,7 +6,7 @@
 <meta name="description" content="لوحة تحكم مسابقة التميز."><meta name="robots" content="noindex"><meta name="theme-color" content="#0a1a1e">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
 #auth{min-height:100dvh;display:grid;place-items:center;padding:20px}
 #auth .card{width:min(420px,100%);display:grid;gap:12px;text-align:center;padding:28px}
@@ -144,7 +144,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-import { app, db, $, esc, DATA, CLASSES, MIN_POINTS, shortClass, fmtTime, today, totals, listenRecords, listenObservers, listenTeachers, addLog, syncSheet, recentLogs } from "./app.js";
+import { app, db, $, esc, DATA, CLASSES, MIN_POINTS, shortClass, fmtTime, today, totals, listenRecords, listenObservers, listenTeachers, addLog, syncSheet, recentLogs } from "./app.js?v=3";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc, writeBatch, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const auth = getAuth(app);

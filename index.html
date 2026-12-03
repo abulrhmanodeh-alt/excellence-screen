@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0a1a1e">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2vw;padding:1.4vh 3vw;border-bottom:1px solid var(--edge)}
@@ -61,7 +61,7 @@ body.fs #show{display:none}
 <footer><button class="btn ghost sm" id="prev">السابق</button><span id="pageInfo" class="num"></span><div class="dots" id="dots" aria-hidden="true"></div><button class="btn ghost sm" id="next">التالي</button></footer>
 <div class="banner" id="banner" role="status" aria-live="polite"></div>
 <script type="module">
-import { $, esc, totals, listenRecords, syncSheet, MIN_POINTS } from "./app.js";
+import { $, esc, totals, listenRecords, syncSheet, MIN_POINTS } from "./app.js?v=3";
 const PER = 10, SECS = 10;
 let all = [], rest = [], page = 0, timer = null, prev = null, records = [];
 const pages = () => Math.max(1, Math.ceil(rest.length / PER));
