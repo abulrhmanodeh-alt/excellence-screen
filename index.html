@@ -102,6 +102,6 @@ auto();
 async function sync(){ try{ await syncSheet(records,"شاشة العرض"); }catch(e){} }
 let loaded=false; const iv=setInterval(()=>{ if(records.length||loaded){ clearInterval(iv); sync(); setInterval(sync,60000);} },2000); setTimeout(()=>loaded=true,15000);
 </script>
-<script src="fx.js?v=1" defer></script>
+<script src="fx.js?v=2" defer></script>
 </body>
 </html>

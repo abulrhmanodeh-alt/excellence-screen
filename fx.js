@@ -9,7 +9,7 @@
   aur.innerHTML = "<i></i><i></i><i></i>"; d.body.prepend(aur);
 
   // مؤشر الماوس
-  if (fine) {
+  if (false && fine) {
     d.documentElement.classList.add("fx-cursor-on");
     const dot = d.createElement("div"), ring = d.createElement("div");
     dot.className = "fx-dot"; ring.className = "fx-ring";
