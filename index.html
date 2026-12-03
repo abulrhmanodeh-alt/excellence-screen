@@ -19,7 +19,7 @@ header .logo{height:clamp(48px,8vh,96px)}
 .live i{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(31,176,143,.6);animation:pulse 2s infinite}
 .live.off i{background:var(--danger);animation:none}
 @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(31,176,143,0)}100%{box-shadow:0 0 0 0 rgba(31,176,143,0)}}
-main{flex:1;display:grid;grid-template-rows:auto 1fr;gap:1.6vh;padding:1.8vh 3vw;min-height:0}
+main{flex:1;display:grid;grid-template-rows:1fr;gap:1.6vh;padding:1.8vh 3vw;min-height:0}
 .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:1.6vw}
 .pod{position:relative;background:var(--board-2);border:1px solid var(--edge);border-radius:18px;padding:1.6vh 1.4vw;text-align:center;overflow:hidden}
 .pod::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
@@ -29,11 +29,12 @@ main{flex:1;display:grid;grid-template-rows:auto 1fr;gap:1.6vh;padding:1.8vh 3vw
 .pod .cl{color:var(--chalk-3);font-weight:700;font-size:clamp(13px,1.2vw,22px)}
 .pod .pt{font-size:clamp(26px,3.2vw,62px);font-weight:800;color:var(--c);line-height:1.1;margin-top:.2em}
 .pod .pt small{font-size:.35em;color:var(--chalk-3);margin-inline-start:.3em}
-.list{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,1fr));gap:1.1vh 1.6vw;min-height:0}
+.list{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(10,minmax(0,1fr));gap:1.1vh 1.6vw;min-height:0}
 .row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.2vw;background:var(--board-2);border:1px solid var(--edge);border-radius:14px;padding:0 1.3vw;min-height:0;opacity:0;transform:translateY(8px);animation:in .45s var(--ease-out) forwards}
 .row .medal{font-size:clamp(13px,1.2vw,22px)}
 .row .nm{font-size:clamp(16px,1.6vw,32px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .nm span{color:var(--chalk-3);font-weight:500;font-size:.78em;margin-inline-start:.4em}
+.row.r1{border-color:var(--gold)}.row.r2{border-color:var(--silver)}.row.r3{border-color:var(--bronze)}
 .row .pt{font-size:clamp(18px,1.9vw,38px);font-weight:800;color:var(--mint)}
 .row .pt small{font-size:.45em;color:var(--chalk-3);margin-inline-start:.3em}
 @keyframes in{to{opacity:1;transform:none}}
@@ -55,7 +56,6 @@ body.fs #show{display:none}
   <div class="hdr-side"><span class="live" id="live" role="status"><i aria-hidden="true"></i><span id="liveTxt">جارٍ الاتصال</span></span><button class="btn" id="show">عرض</button></div>
 </header>
 <main>
-  <section class="podium" id="podium" aria-label="المراكز الثلاثة الأولى"></section>
   <section class="list" id="list" aria-label="بقية الترتيب"></section>
 </main>
 <footer><button class="btn ghost sm" id="prev">السابق</button><span id="pageInfo" class="num"></span><div class="dots" id="dots" aria-hidden="true"></div><button class="btn ghost sm" id="next">التالي</button></footer>
@@ -70,10 +70,9 @@ function podium(){
   $("podium").innerHTML = t.length ? order.filter(i=>t[i]).map(i=>{const s=t[i];return `<article class="pod p${i+1}"><span class="medal m${i+1}">${i+1}</span><div class="nm">${esc(s.name)}</div><div class="cl">‹${esc(s.short)}›</div><div class="pt num">${s.points}<small>نقطة</small></div></article>`}).join("") : "";
 }
 function render(hits=new Set()){
-  podium();
   if(!all.length){ $("list").innerHTML = `<p class="empty">لم يتجاوز أي طالب ${MIN_POINTS} نقطة بعد</p>`; $("pageInfo").textContent=""; $("dots").innerHTML=""; return; }
   const st = page*PER;
-  $("list").innerHTML = rest.slice(st, st+PER).map((s,i)=>{const rank=st+i+4;return `<div class="row ${hits.has(s.cls+"|"+s.name)?"hit":""}" style="animation-delay:${i*45}ms"><span class="medal num">${rank}</span><div class="nm">${esc(s.name)}<span>‹${esc(s.short)}›</span></div><div class="pt num">${s.points}<small>نقطة</small></div></div>`}).join("");
+  $("list").innerHTML = rest.slice(st, st+PER).map((s,i)=>{const rank=st+i+1;return `<div class="row r${rank} ${hits.has(s.cls+"|"+s.name)?"hit":""}" style="animation-delay:${i*45}ms"><span class="medal num ${rank<=3?"m"+rank:""}">${rank}</span><div class="nm">${esc(s.name)}<span>‹${esc(s.short)}›</span></div><div class="pt num">${s.points}<small>نقطة</small></div></div>`}).join("");
   const n = pages(); $("pageInfo").textContent = rest.length ? `صفحة ${page+1} من ${n}` : "";
   $("dots").innerHTML = rest.length ? Array.from({length:n},(_,i)=>`<i class="${i===page?"on":""}"></i>`).join("") : "";
 }
@@ -91,8 +90,8 @@ listenRecords(recs=>{
   const hits = new Set(); let best=null;
   if(prev){ for(const s of totals(recs)){ const k=s.cls+"|"+s.name, o=prev.get(k)||0; if(s.points>o){ hits.add(k); if(!best||s.points-o>best.d) best={s,d:s.points-o}; } } }
   prev = new Map(totals(recs).map(s=>[s.cls+"|"+s.name,s.points]));
-  all = list; rest = list.slice(3);
-  if(best && best.d < 1000) banner(`⭐ <b>+${best.d}</b> لـ ${esc(best.s.name)} ‹${esc(best.s.short)}›`);
+  all = list; rest = list;
+  if(false) banner(`⭐ <b>+${best.d}</b> لـ ${esc(best.s.name)} ‹${esc(best.s.short)}›`);
   const i = rest.findIndex(s=>hits.has(s.cls+"|"+s.name)); if(i>=0){ page=Math.floor(i/PER); auto(); }
   if(page>=pages()) page=0;
   render(hits); setLive(true,"مباشر");
