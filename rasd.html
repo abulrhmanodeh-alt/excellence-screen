@@ -57,7 +57,7 @@ td.p{color:var(--mint);font-weight:800}
 <div id="done" role="status" aria-live="assertive"><div class="box"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="70"/><path d="M48 82 L71 104 L114 58"/></svg><h2>تم الرصد بنجاح</h2><p id="doneTxt"></p></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { $, esc, DATA, CLASSES, PTS_MIN, PTS_MAX, today, store, shortClass, submitRecord, listenRecords, listenObservers } from "./app.js";
+import { $, esc, DATA, CLASSES, PTS_MIN, PTS_MAX, today, store, shortClass, submitRecord, listenRecords, listenObservers, listenTeachers } from "./app.js";
 let ci=-1, sel=new Set(), observer="";
 let tt; function toast(t,bad){const e=$("toast");e.textContent=t;e.className="toast show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",3800);}
 // الراصد
@@ -79,7 +79,7 @@ $("students").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const n
 $("quick").innerHTML=[10,20,30,40,50].map(p=>`<button class="chip num" data-p="${p}" aria-pressed="false">${p}</button>`).join("");
 $("quick").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;$("points").value=b.dataset.p;[...$("quick").children].forEach(x=>x.setAttribute("aria-pressed",x===b));};
 $("points").oninput=()=>[...$("quick").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===$("points").value));
-DATA.teachers.forEach(t=>$("teacher").add(new Option(t,t))); $("teacher").value=store.get("teacher");
+listenTeachers(list=>{const cur=$("teacher").value||store.get("teacher");$("teacher").length=1;list.filter(t=>t.active!==false).forEach(t=>$("teacher").add(new Option(t.name,t.name)));$("teacher").value=cur;});
 const showD=()=>$("date").textContent=today(); showD(); setInterval(showD,60000);
 // الإرسال
 $("send").onclick=async()=>{

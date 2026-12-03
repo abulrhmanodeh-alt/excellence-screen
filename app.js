@@ -54,6 +54,14 @@ export function listenObservers(cb) {
   }, () => cb(FORM_OBSERVERS.map(n => ({ name: n, active: true, form: true }))));
 }
 
+export function listenTeachers(cb) {
+  return onSnapshot(collection(db, "teachers"), s => {
+    const m = new Map(DATA.teachers.map(n => [n, { id: null, name: n, active: true, form: true }]));
+    for (const d of s.docs) { const o = { id: d.id, ...d.data() }; m.set(o.name, { ...m.get(o.name), ...o, form: DATA.teachers.includes(o.name) }); }
+    cb([...m.values()]);
+  }, () => cb(DATA.teachers.map(n => ({ name: n, active: true, form: true }))));
+}
+
 export async function addLog(type, by, detail) {
   try { await addDoc(collection(db, "logs"), { type, by: by || "", detail: detail || "", ts: Date.now() }); } catch (e) { }
 }

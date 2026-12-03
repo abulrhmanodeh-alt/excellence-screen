@@ -72,6 +72,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
     <button class="nav" data-v="records">🗂️ السجلات</button>
     <button class="nav" data-v="students">🏅 الطلاب</button>
     <button class="nav" data-v="observers">👥 الرصّاد</button>
+    <button class="nav" data-v="teachers">🧑‍🏫 المعلمون</button>
     <button class="nav" data-v="logs">🕓 سجل العمليات</button>
     <div class="foot"><a href="./" target="_blank">شاشة العرض ↗</a><a href="rasd.html" target="_blank">موقع الرصد ↗</a><span id="me"></span><button class="btn ghost sm" id="logout">تسجيل الخروج</button></div>
   </aside>
@@ -118,6 +119,14 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
       </div>
     </section>
 
+    <section class="view" id="v-teachers">
+      <div class="grid2">
+        <div class="card"><span class="label">المعلمون</span><div id="tList"></div></div>
+        <div class="card"><span class="label">إضافة معلم جديد</span><form id="tForm" style="display:grid;gap:10px"><input id="tName" placeholder="اسم المعلم" aria-label="اسم المعلم" required maxlength="60"><button class="btn">إضافة</button></form>
+          <p class="muted" style="margin-top:12px;font-size:13.5px">المعلم الجديد يظهر مباشرة في قائمة المعلمين بموقع الرصد. «إزالة» تخفيه من القائمة فقط، ورصده السابق يبقى محفوظاً، ويمكن إرجاعه بزر «إرجاع». نسخة الشيت تُرسل فقط لأسماء المعلمين الموجودة في نموذج Google.</p></div>
+      </div>
+    </section>
+
     <section class="view" id="v-logs"><div class="card" style="padding:0"><div class="scroll"><table class="tbl"><thead><tr><th>الوقت</th><th>العملية</th><th>بواسطة</th><th>التفاصيل</th></tr></thead><tbody id="logBody"></tbody></table></div></div></section>
   </div>
 </div>
@@ -135,7 +144,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-import { app, db, $, esc, DATA, CLASSES, MIN_POINTS, shortClass, fmtTime, today, totals, listenRecords, listenObservers, addLog, syncSheet, recentLogs } from "./app.js";
+import { app, db, $, esc, DATA, CLASSES, MIN_POINTS, shortClass, fmtTime, today, totals, listenRecords, listenObservers, listenTeachers, addLog, syncSheet, recentLogs } from "./app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc, writeBatch, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const auth = getAuth(app);
@@ -163,20 +172,21 @@ onAuthStateChanged(auth,async u=>{
   $("auth").style.display="none"; $("app").style.display="grid"; $("me").textContent=u.email; if(!started){started=true;start(u.email);} });
 
 // ---- التنقل ----
-const titles={overview:"نظرة عامة",rasd:"الرصد",records:"السجلات",students:"الطلاب",observers:"الرصّاد",logs:"سجل العمليات"};
+const titles={overview:"نظرة عامة",rasd:"الرصد",records:"السجلات",students:"الطلاب",observers:"الرصّاد",teachers:"المعلمون",logs:"سجل العمليات"};
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v)); $("vTitle").textContent=titles[b.dataset.v]; $("side").classList.remove("open"); if(b.dataset.v==="logs")loadLogs(); });
 $("menu").onclick=()=>$("side").classList.toggle("open");
 
-let records=[], observers=[], me="";
+let records=[], observers=[], teachers=[], me="";
 function start(email){
   me=email;
   CLASSES.forEach(c=>{$("fc").add(new Option(c,c));$("sc").add(new Option(c,c));$("eCls").add(new Option(c,c));});
   DATA.teachers.forEach(t=>$("eT").add(new Option(t,t)));
   let first=true; listenRecords(r=>{records=r;renderAll(); if(first){first=false;sync(false);} },e=>toast("تعذّر قراءة البيانات: "+e.code,1));
   listenObservers(o=>{observers=o;renderObs();});
+  listenTeachers(t=>{teachers=t;renderT();});
 }
-function renderAll(){ overview(); recs(); studs(); }
+function renderAll(){ overview(); recs(); studs(); if(teachers.length)renderT(); }
 function overview(){
   const live=records.filter(r=>!r.deleted), tot=totals(records), td=today();
   $("sRec").textContent=live.length.toLocaleString("en"); $("sPts").textContent=live.reduce((a,r)=>a+(+r.points||0),0).toLocaleString("en");
@@ -207,7 +217,7 @@ function fillNames(cls,cur){ const ci=CLASSES.indexOf(cls); const names=ci>=0?[.
 $("eCls").onchange=()=>fillNames($("eCls").value);
 $("recBody").onclick=async e=>{ const b=e.target.closest("button[data-a]"); if(!b)return; const r=records.find(x=>x.id===b.dataset.id); if(!r)return;
   if(b.dataset.a==="edit"){ editing=r; $("eCls").value=r.cls; fillNames(r.cls,r.name); $("ePts").value=r.points;
-    $("eT").length=0; [...new Set([r.teacher,...DATA.teachers])].filter(Boolean).forEach(t=>$("eT").add(new Option(t,t))); $("eT").value=r.teacher;
+    $("eT").length=0; [...new Set([r.teacher,...teachers.filter(x=>x.active!==false).map(x=>x.name)])].filter(Boolean).forEach(t=>$("eT").add(new Option(t,t))); $("eT").value=r.teacher;
     $("eO").length=0; [...new Set([r.observer,...observers.map(o=>o.name)])].filter(Boolean).forEach(t=>$("eO").add(new Option(t,t))); $("eO").value=r.observer;
     $("edit").showModal(); }
   if(b.dataset.a==="del"){ if(!await ask("حذف الرصد",`حذف ${r.points} نقطة من ${r.name}؟ يمكن استرجاعه لاحقاً من السجلات.`))return;
@@ -230,8 +240,18 @@ $("obsList").onclick=async e=>{ const b=e.target.closest("button[data-n]"); if(!
 $("obsForm").onsubmit=async e=>{ e.preventDefault(); const n=$("obsName").value.trim(); if(!n)return; if(observers.some(o=>o.name===n)) return toast("هذا الراصد موجود",1);
   try{ await setDoc(doc(db,"observers",oid(n)),{name:n,active:true,ts:Date.now()}); addLog("observer",me,`إضافة راصد جديد: ${n}`); $("obsName").value=""; toast("تمت إضافة الراصد"); }catch(err){toast("تعذّر: "+err.code,1);} };
 
+// ---- المعلمون ----
+const tid=n=>"t_"+[...new TextEncoder().encode(n)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,120);
+function renderT(){ const cnt={}; records.filter(r=>!r.deleted).forEach(r=>cnt[r.teacher]=(cnt[r.teacher]||0)+1);
+  $("tList").innerHTML=teachers.map(o=>`<div class="obs ${o.active===false?"off":""}"><span class="n">${esc(o.name)}</span><span class="muted num">${cnt[o.name]||0} رصد</span>${o.form?'<span class="pill sheet">في النموذج</span>':'<span class="pill site">جديد</span>'}<button class="btn ${o.active===false?"ghost":"danger"} sm" data-n="${esc(o.name)}">${o.active===false?"إرجاع":"إزالة"}</button></div>`).join(""); }
+$("tList").onclick=async e=>{ const b=e.target.closest("button[data-n]"); if(!b)return; const o=teachers.find(x=>x.name===b.dataset.n); const act=o.active===false;
+  if(!act && !await ask("إزالة معلم",`إزالة ${o.name} من قائمة المعلمين؟ رصده السابق يبقى محفوظاً ويمكن إرجاعه لاحقاً.`)) return;
+  try{ await setDoc(doc(db,"teachers",o.id||tid(o.name)),{name:o.name,active:act,ts:Date.now()},{merge:true}); addLog("teacher",me,`${act?"إرجاع":"إزالة"} المعلم ${o.name}`); toast(act?"تم إرجاع المعلم":"تمت إزالة المعلم"); }catch(err){toast("تعذّر: "+err.code,1);} };
+$("tForm").onsubmit=async e=>{ e.preventDefault(); const n=$("tName").value.trim(); if(!n)return; const ex=teachers.find(o=>o.name===n); if(ex&&ex.active!==false) return toast("هذا المعلم موجود",1);
+  try{ await setDoc(doc(db,"teachers",ex?.id||tid(n)),{name:n,active:true,ts:Date.now()},{merge:true}); addLog("teacher",me,`إضافة معلم: ${n}`); $("tName").value=""; toast("تمت إضافة المعلم"); }catch(err){toast("تعذّر: "+err.code,1);} };
+
 // ---- سجل العمليات ----
-const LT={create:["رصد","site"],edit:["تعديل","edit"],delete:["حذف","delete"],restore:["استرجاع","site"],observer:["الرصّاد","edit"],sync:["مزامنة","sheet"],admin:["المدير","edit"]};
+const LT={create:["رصد","site"],edit:["تعديل","edit"],delete:["حذف","delete"],restore:["استرجاع","site"],observer:["الرصّاد","edit"],teacher:["المعلمون","edit"],sync:["مزامنة","sheet"],admin:["المدير","edit"]};
 async function loadLogs(){ $("logBody").innerHTML='<tr><td colspan="4"><span class="skel" style="display:block;height:22px"></span></td></tr>';
   try{ const l=await recentLogs(300); $("logBody").innerHTML=l.map(x=>{const t=LT[x.type]||[x.type,""];return `<tr><td class="num muted" style="white-space:nowrap">${fmtTime(x.ts)}</td><td><span class="pill ${t[1]}">${t[0]}</span></td><td>${esc(x.by)}</td><td>${esc(x.detail)}</td></tr>`}).join("")||'<tr><td colspan="4" class="muted">لا توجد عمليات بعد</td></tr>'; }
   catch(e){ $("logBody").innerHTML=`<tr><td colspan="4" class="muted">تعذّر التحميل: ${esc(e.code||e.message)}</td></tr>`; } }
