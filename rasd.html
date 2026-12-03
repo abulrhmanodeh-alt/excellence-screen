@@ -28,6 +28,7 @@ td.p{color:var(--mint);font-weight:800}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
 #gate h2{font-size:26px;margin:14px 0 4px}#gate .chips{justify-content:center;margin-top:18px}#gate .chip{font-size:18px;padding:12px 20px}
 #gate[hidden]{display:none}
+#done{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(6,18,21,.82);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s var(--ease-out)}#done.show{opacity:1;pointer-events:auto}#done .box{text-align:center;transform:scale(.92);transition:transform .3s var(--ease-out)}#done.show .box{transform:none}#done svg{width:150px;height:150px}#done circle{fill:none;stroke:var(--mint);stroke-width:6;stroke-dasharray:440;stroke-dashoffset:440}#done path{fill:none;stroke:var(--mint);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:110;stroke-dashoffset:110}#done.show circle{animation:dr .55s var(--ease-out) forwards}#done.show path{animation:dr .4s var(--ease-out) .45s forwards}@keyframes dr{to{stroke-dashoffset:0}}#done h2{font-size:30px;margin-top:14px}#done p{color:var(--chalk-2);font-weight:700;margin-top:6px;font-size:17px}
 @media(max-width:560px){.row2{grid-template-columns:1fr}header h1{font-size:17px}}
 </style>
 </head>
@@ -53,6 +54,7 @@ td.p{color:var(--mint);font-weight:800}
   <button class="btn go" id="send">رصد النقاط</button>
   <section class="card"><span class="label">آخر الرصد</span><table><thead><tr><th>الطالب</th><th>الصف</th><th>النقاط</th><th>الراصد</th></tr></thead><tbody id="recent"><tr><td colspan="4"><span class="skel" style="display:block;height:22px"></span></td></tr></tbody></table></section>
 </main>
+<div id="done" role="status" aria-live="assertive"><div class="box"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="70"/><path d="M48 82 L71 104 L114 58"/></svg><h2>تم الرصد بنجاح</h2><p id="doneTxt"></p></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { $, esc, DATA, CLASSES, PTS_MIN, PTS_MAX, today, store, shortClass, submitRecord, listenRecords, listenObservers } from "./app.js";
@@ -89,7 +91,7 @@ $("send").onclick=async()=>{
   for(const n of names){ try{ const r=await submitRecord({cls:CLASSES[ci],name:n,points:pts,teacher:t,observer}); ok++; if(!r.mirrored)noMirror++; }catch(e){ fail++; } $("send").textContent=`جارٍ الرصد… ${ok+fail}/${names.length}`; }
   $("send").disabled=false; $("send").textContent="رصد النقاط";
   if(fail) toast(`تعذّر رصد ${fail} من ${names.length}، تأكد من الإنترنت`,1);
-  else { toast(`✅ تم رصد ${pts} نقطة لـ ${names.length} طالب`+(noMirror?" (بدون نسخة في الشيت)":"")); sel.clear(); $("points").value=""; [...$("quick").children].forEach(x=>x.setAttribute("aria-pressed","false")); draw(); }
+  else { const dn=$("done"); $("doneTxt").textContent=`${pts} نقطة لـ ${names.length===1?names[0]:names.length+" طلاب"}`; dn.classList.remove("show"); void dn.offsetWidth; dn.classList.add("show"); setTimeout(()=>dn.classList.remove("show"),3000); sel.clear(); $("points").value=""; [...$("quick").children].forEach(x=>x.setAttribute("aria-pressed","false")); draw(); }
 };
 // آخر الرصد مباشرة
 let seen=null;
