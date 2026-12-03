@@ -36,11 +36,11 @@ td.p{color:var(--acc);font-weight:800}
 <main>
 <div class="card"><label>الصف</label><div class="chips" id="classes"></div></div>
 <div class="card"><label>الطلاب <span class="cnt" id="selc"></span></label><input id="search" placeholder="ابحث باسم الطالب…"><div class="chips" id="students"><span class="sub">اختر الصف أولاً</span></div></div>
-<div class="card"><label>النقاط</label><div class="chips" id="quick" style="margin-bottom:10px"></div><input id="points" type="number" inputmode="numeric" min="10" max="50" placeholder="من 10 إلى 50"></div>
+<div class="card"><label>النقاط</label><div class="chips" id="quick" style="margin-bottom:10px"></div><input id="points" type="number" inputmode="numeric" min="1" placeholder="عدد النقاط"></div>
 <div class="card row2">
  <div><label>اسم المعلم</label><select id="teacher"><option value="">— اختر —</option></select></div>
  <div><label>اسم الراصد</label><select id="observer"><option value="">— اختر —</option></select></div>
- <div><label>التاريخ</label><input id="date" type="date"></div>
+ <div><label>التاريخ (تلقائي)</label><div id="date" style="padding:11px 0;font-size:17px;font-weight:700"></div></div>
 </div>
 <button class="go" id="send">رصد النقاط</button>
 <div class="msg" id="msg"></div>
@@ -60,16 +60,16 @@ function drawStudents(){if(ci<0)return;const q=$("search").value.trim();const li
  $("selc").textContent=sel.size?`(${sel.size} محدد)`:"";}
 $("search").oninput=drawStudents;
 $("students").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const n=b.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);drawStudents();};
-$("quick").innerHTML=[10,20,30,40,50].map(p=>`<button class="chip" data-p="${p}">${p}</button>`).join("");
+$("quick").innerHTML=[5,10,20,30,50,100].map(p=>`<button class="chip" data-p="${p}">${p}</button>`).join("");
 $("quick").onclick=e=>{const b=e.target.closest(".chip");if(b){$("points").value=b.dataset.p;}};
 D.teachers.forEach(t=>$("teacher").add(new Option(t,t)));D.observers.forEach(t=>$("observer").add(new Option(t,t)));
 $("teacher").value=store.get("teacher");$("observer").value=store.get("observer");
-$("date").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);const showD=()=>{$("date").textContent=today()};showD();setInterval(showD,60000);
 function msg(t,ok){const m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"bad");}
 $("send").onclick=async()=>{
- const pts=parseInt($("points").value,10),t=$("teacher").value,o=$("observer").value,dt=$("date").value;
+ const pts=parseInt($("points").value,10),t=$("teacher").value,o=$("observer").value,dt=today();
  if(ci<0)return msg("اختر الصف",0);if(!sel.size)return msg("اختر طالباً واحداً على الأقل",0);
- if(!(pts>=10&&pts<=50))return msg("النقاط لازم تكون من 10 إلى 50",0);if(!t)return msg("اختر اسم المعلم",0);if(!o)return msg("اختر اسم الراصد",0);if(!dt)return msg("اختر التاريخ",0);
+ if(!(pts>0))return msg("اكتب عدد النقاط",0);if(!t)return msg("اختر اسم المعلم",0);if(!o)return msg("اختر اسم الراصد",0);
  store.set("teacher",t);store.set("observer",o);
  const [y,m,d]=dt.split("-");const names=[...sel];$("send").disabled=true;let done=0,fail=0;
  for(const n of names){const p=new URLSearchParams();
