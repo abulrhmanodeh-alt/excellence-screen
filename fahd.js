@@ -165,19 +165,18 @@ const SUG = isDash ? ["وين أضيف معلم؟", "كيف أعدل رصد؟", 
 $("#fh-sug").innerHTML = SUG.map(s => `<button type="button">${s}</button>`).join("");
 
 let muted = localStorage.getItem("fahd-mute") === "1"; $("#fh-mute").textContent = muted ? "🔇" : "🔊";
-let voice = null;
-const pickVoice = () => { const vs = speechSynthesis.getVoices(); voice = vs.find(v => /ar[-_]SA/i.test(v.lang)) || vs.find(v => /^ar/i.test(v.lang)) || null; };
-if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function say(text) {
+const CLIPS = { greet: "fahd-greet.mp3", sorry: "fahd-sorry.mp3", go: "fahd-go.mp3", hi: "fahd-hi.mp3" };
+let cur = null;
+function say(text, kind) {
   const all = [btn, panel];
-  all.forEach(e => e.classList.add("talking"));
   const stop = () => all.forEach(e => e.classList.remove("talking"));
-  if (muted || !("speechSynthesis" in window)) { setTimeout(stop, Math.min(4000, 400 + text.length * 45)); return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}☀-➿👇👉🙏]/gu, ""));
-  u.lang = "ar-SA"; if (voice) u.voice = voice; u.rate = 1.02; u.pitch = 1.05;
-  u.onend = stop; u.onerror = stop; speechSynthesis.speak(u);
-  setTimeout(stop, 15000);
+  if (cur) { cur.pause(); cur = null; stop(); }
+  if (!kind) { if (text === GREETING) kind = "greet"; else if (text === OUT || /عذراً|عذرا/.test(text)) kind = "sorry"; else if (/^(هلا|أهلا|اهلا|مرحبا|السلام)/.test(text)) kind = "hi"; }
+  if (muted || !kind) return;
+  const au = new Audio(new URL(CLIPS[kind], document.baseURI).href); cur = au;
+  au.onplay = () => all.forEach(e => e.classList.add("talking"));
+  au.onended = au.onerror = au.onpause = stop;
+  au.play().catch(stop);
 }
 function add(text, who = "bot") { const m = document.createElement("div"); m.className = "fh-m " + who; m.textContent = text; $("#fh-msgs").append(m); $("#fh-msgs").scrollTop = 1e9; return m; }
 
@@ -186,7 +185,7 @@ function open() { panel.classList.add("open"); btn.setAttribute("aria-expanded",
 function close() { panel.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); if ("speechSynthesis" in window) speechSynthesis.cancel(); btn.focus(); }
 btn.onclick = () => panel.classList.contains("open") ? close() : open();
 $("#fh-close").onclick = close;
-$("#fh-mute").onclick = () => { muted = !muted; localStorage.setItem("fahd-mute", muted ? "1" : "0"); $("#fh-mute").textContent = muted ? "🔇" : "🔊"; if (muted && "speechSynthesis" in window) speechSynthesis.cancel(); };
+$("#fh-mute").onclick = () => { muted = !muted; localStorage.setItem("fahd-mute", muted ? "1" : "0"); $("#fh-mute").textContent = muted ? "🔇" : "🔊"; if (muted && cur) cur.pause(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("open")) close(); });
 $("#fh-sug").onclick = e => { const b = e.target.closest("button"); if (b) ask(b.textContent); };
 $("#fh-form").onsubmit = e => { e.preventDefault(); const q = $("#fh-in").value.trim(); if (q) { $("#fh-in").value = ""; ask(q); } };
@@ -199,7 +198,7 @@ async function ask(q) {
   ty.remove();
   if (res.action && loggedOut() && res.action.id !== "login") res = { action: DASH[0], reply: "لازم تسجّل دخول أول بحساب المدير، هذا مكان الدخول 👇" };
   if (res.action && gateOpen() && res.action.id !== "observer") res = { action: RASD[0], reply: "أول شيء اختر اسمك كراصد من هنا 👇 بعدها أوديك لأي مكان تبيه." };
-  add(res.reply); say(res.reply);
+  add(res.reply); say(res.reply, res.action && res.action !== "none" ? "go" : undefined);
   if (res.action) await goTo(res.action);
   busy = false;
 }
