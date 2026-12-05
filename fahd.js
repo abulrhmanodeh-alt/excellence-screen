@@ -135,21 +135,9 @@ const css = `
 @media (max-width:560px){#fahd-btn{width:62px;height:62px}#fahd-panel{bottom:calc(90px + env(safe-area-inset-bottom))}}`;
 
 // فهد: رأس فهد كرتوني (تصميم أصلي)
-const FACE = `<svg class="fahd-face" viewBox="0 0 120 120" aria-hidden="true"><g class="bob">
-<path d="M22 40 L30 14 L48 32 Z" fill="#e8a33c"/><path d="M98 40 L90 14 L72 32 Z" fill="#e8a33c"/>
-<path d="M29 34 L32 21 L41 31 Z" fill="#3a2410"/><path d="M91 34 L88 21 L79 31 Z" fill="#3a2410"/>
-<ellipse cx="60" cy="64" rx="42" ry="40" fill="#f2b552"/>
-<ellipse cx="60" cy="82" rx="26" ry="20" fill="#fbe7c4"/>
-<g fill="#5a3714"><circle cx="34" cy="48" r="3.2"/><circle cx="27" cy="62" r="2.6"/><circle cx="86" cy="48" r="3.2"/><circle cx="93" cy="62" r="2.6"/><circle cx="50" cy="32" r="2.8"/><circle cx="70" cy="32" r="2.8"/><circle cx="60" cy="27" r="2.4"/><circle cx="31" cy="76" r="2.2"/><circle cx="89" cy="76" r="2.2"/></g>
-<path d="M44 66 Q42 80 50 88" stroke="#3a2410" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M76 66 Q78 80 70 88" stroke="#3a2410" stroke-width="3" fill="none" stroke-linecap="round"/>
-<g class="eye"><ellipse cx="46" cy="58" rx="7" ry="8.5" fill="#1d1208"/><circle cx="48.5" cy="55" r="2.6" fill="#fff"/></g>
-<g class="eye"><ellipse cx="74" cy="58" rx="7" ry="8.5" fill="#1d1208"/><circle cx="76.5" cy="55" r="2.6" fill="#fff"/></g>
-<path d="M54 72 Q60 68 66 72 Q60 79 54 72 Z" fill="#2a1a0b"/>
-<ellipse class="mouth" cx="60" cy="86" rx="7" ry="4.2" fill="#a8452c"/>
-<circle cx="38" cy="74" r="4.5" fill="#f08c6b" opacity=".45"/><circle cx="82" cy="74" r="4.5" fill="#f08c6b" opacity=".45"/>
-<path d="M44 102 Q60 112 76 102 L76 108 Q60 118 44 108 Z" fill="#1fb08f"/></g></svg>`;
+const FACE = `<span class="fahd-face fh-circle" aria-hidden="true">فهد</span>`;
 
-const st = document.createElement("style"); st.textContent = css; document.head.append(st);
+const st = document.createElement("style"); st.textContent = css + `.fh-circle{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;font-weight:800;font-size:20px;color:#e9b949;font-family:inherit;line-height:1}.fh-head .av .fh-circle,#fahd-fly .fh-circle{font-size:15px;background:radial-gradient(circle at 35% 30%,#2b4a52,#0f2329);box-shadow:0 0 0 2px rgba(233,185,73,.55)}.talking .fh-circle{animation:fhPulse 1s ease-in-out infinite}@keyframes fhPulse{50%{box-shadow:0 0 0 6px rgba(233,185,73,.35)}}@media (prefers-reduced-motion:reduce){.talking .fh-circle{animation:none}}`; document.head.append(st);
 const btn = document.createElement("button");
 btn.id = "fahd-btn"; btn.type = "button"; btn.setAttribute("aria-label", "فهد، مساعدك الشخصي"); btn.setAttribute("aria-expanded", "false");
 btn.innerHTML = FACE + `<span class="tip">أنا فهد 👋 اضغط علي</span>`;
