@@ -19,7 +19,7 @@ const RASD = [
   { id: "class", d: "اختيار الصف", k: ["صف", "الصف", "فصل", "شعبة", "اول", "ثاني", "ثالث"], t: () => "#classes" },
   { id: "student", d: "اختيار الطالب أو البحث عن طالب", k: ["طالب", "الطالب", "طلاب", "ابحث", "بحث", "اسم"], t: () => "#search" },
   { id: "points", d: "كتابة أو اختيار عدد النقاط", k: ["نقاط", "نقطه", "نقطة", "درجة", "درجات", "كم"], t: () => "#quick" },
-  { id: "teacher", d: "اختيار اسم المعلم", k: ["معلم", "المعلم", "استاذ", "أستاذ", "مدرس"], t: () => "#teacher" },
+  { id: "teacher", d: "اختيار اسم المعلم", k: ["معلم", "المعلم", "استاذ", "أستاذ", "مدرس"], t: () => "#tq" },
   { id: "date", d: "التاريخ (تلقائي)", k: ["تاريخ", "التاريخ", "يوم", "اليوم"], t: () => "#date" },
   { id: "send", d: "زر رصد النقاط وإرسالها", k: ["ارسل", "أرسل", "ارصد", "حفظ", "زر", "اعتمد", "تأكيد"], t: () => "#send" },
   { id: "recent", d: "جدول آخر الرصد", k: ["اخر", "آخر", "سجل", "قبل", "رصدت", "اللي رصدته"], t: () => "#recent" },
@@ -155,13 +155,15 @@ $("#fh-sug").innerHTML = SUG.map(s => `<button type="button">${s}</button>`).joi
 let muted = localStorage.getItem("fahd-mute") === "1"; $("#fh-mute").textContent = muted ? "🔇" : "🔊";
 const CLIPS = { greet: "fahd-greet.mp3", sorry: "fahd-sorry.mp3", go: "fahd-go.mp3", hi: "fahd-hi.mp3" };
 let cur = null;
+const ACL = new Set(["observer","class","student","points","teacher","date","send","recent","display","login","overview","rasd","records","edit_record","delete_record","search_records","observers","add_teacher"]);
 function say(text, kind) {
   const all = [btn, panel];
   const stop = () => all.forEach(e => e.classList.remove("talking"));
   if (cur) { cur.pause(); cur = null; stop(); }
   if (!kind) { if (text === GREETING) kind = "greet"; else if (text === OUT || /عذراً|عذرا/.test(text)) kind = "sorry"; else if (/^(هلا|أهلا|اهلا|مرحبا|السلام)/.test(text)) kind = "hi"; }
   if (muted || !kind) return;
-  const au = new Audio(new URL(CLIPS[kind], document.baseURI).href); cur = au;
+  const src = kind.startsWith("a:") ? "fahd-a-" + kind.slice(2) + ".mp3" : CLIPS[kind];
+  const au = new Audio(new URL(src, document.baseURI).href); cur = au;
   au.onplay = () => all.forEach(e => e.classList.add("talking"));
   au.onended = au.onerror = au.onpause = stop;
   au.play().catch(stop);
@@ -186,7 +188,7 @@ async function ask(q) {
   ty.remove();
   if (res.action && loggedOut() && res.action.id !== "login") res = { action: DASH[0], reply: "لازم تسجّل دخول أول بحساب المدير، هذا مكان الدخول 👇" };
   if (res.action && gateOpen() && res.action.id !== "observer") res = { action: RASD[0], reply: "أول شيء اختر اسمك كراصد من هنا 👇 بعدها أوديك لأي مكان تبيه." };
-  add(res.reply); say(res.reply, res.action && res.action !== "none" ? "go" : undefined);
+  add(res.reply); say(res.reply, res.action && res.action !== "none" ? (ACL.has(res.action) ? "a:" + res.action : "go") : undefined);
   if (res.action) await goTo(res.action);
   busy = false;
 }
