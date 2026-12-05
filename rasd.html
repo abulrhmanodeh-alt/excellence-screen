@@ -48,8 +48,8 @@ td.p{color:var(--mint);font-weight:800}
     <div class="chips" id="students"><span class="muted">اختر الصف أولاً</span></div></section>
   <section class="card"><div class="step"><i>3</i>النقاط</div><div class="chips" id="quick" style="margin-bottom:10px"></div>
     <input id="points" type="number" inputmode="numeric" min="10" max="50" placeholder="من 10 إلى 50" aria-label="عدد النقاط"></section>
-  <section class="card row2">
-    <div><label class="label" for="tq">اسم المعلم</label><input id="tq" list="tlist" autocomplete="off" placeholder="اكتب اسم المعلم…" aria-label="اسم المعلم"><datalist id="tlist"></datalist><select id="teacher" hidden aria-hidden="true" tabindex="-1"><option value="">— اختر —</option></select></div>
+  <section class="card row2" style="align-items:start">
+    <div><label class="label" for="tq">اسم المعلم</label><input id="tq" autocomplete="off" placeholder="ابحث باسم المعلم…" style="margin-bottom:10px"><div class="chips" id="tchips"></div><select id="teacher" hidden aria-hidden="true" tabindex="-1"><option value="">— اختر —</option></select></div>
     <div><span class="label">التاريخ (تلقائي)</span><div class="datev num" id="date"></div></div>
   </section>
   <button class="btn go" id="send">رصد النقاط</button>
@@ -80,8 +80,10 @@ $("students").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const n
 $("quick").innerHTML=[10,20,30,40,50].map(p=>`<button class="chip num" data-p="${p}" aria-pressed="false">${p}</button>`).join("");
 $("quick").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;$("points").value=b.dataset.p;[...$("quick").children].forEach(x=>x.setAttribute("aria-pressed",x===b));};
 $("points").oninput=()=>[...$("quick").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===$("points").value));
-listenTeachers(list=>{const cur=$("teacher").value||store.get("teacher");$("teacher").length=1;list.filter(t=>t.active!==false).forEach(t=>$("teacher").add(new Option(t.name,t.name)));$("teacher").value=cur;$("tlist").innerHTML=list.filter(t=>t.active!==false).map(t=>`<option value="${esc(t.name)}">`).join("");if($("teacher").value)$("tq").value=$("teacher").value;});
-$("tq").oninput=()=>{const v=$("tq").value.trim();const o=[...$("teacher").options].find(o=>o.value&&o.value===v);$("teacher").value=o?v:"";};
+listenTeachers(list=>{const cur=$("teacher").value||store.get("teacher");$("teacher").length=1;list.filter(t=>t.active!==false).forEach(t=>$("teacher").add(new Option(t.name,t.name)));$("teacher").value=cur;TL=list.filter(t=>t.active!==false).map(t=>t.name);drawT();});
+let TL=[];function drawT(){const q=$("tq").value.trim(),cur=$("teacher").value;$("tchips").innerHTML=TL.filter(n=>!q||n.includes(q)).map(n=>`<button class="chip" data-t="${esc(n)}" aria-pressed="${n===cur}">${esc(n)}</button>`).join("")||'<span class="muted">لا يوجد معلم بهذا الاسم</span>';}
+$("tq").oninput=drawT;
+$("tchips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;$("teacher").value=b.dataset.t;drawT();};
 const showD=()=>$("date").textContent=today(); showD(); setInterval(showD,60000);
 // الإرسال
 $("send").onclick=async()=>{
