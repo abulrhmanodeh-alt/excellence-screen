@@ -211,13 +211,14 @@ async function goTo(a) {
   if (!el) return;
   const wasOpen = panel.classList.contains("open"); panel.classList.remove("open");
   el.scrollIntoView({ behavior: "smooth", block: "center" });
-  await wait(550);
+  let last = -1; for (let i = 0; i < 25; i++) { await wait(80); const tp = el.getBoundingClientRect().top; if (Math.abs(tp - last) < 1) break; last = tp; }
   const r = el.getBoundingClientRect(), b = btn.getBoundingClientRect();
   fly.style.transition = "none"; fly.style.transform = `translate(${b.left + 6}px,${b.top + 6}px) scale(.6)`; fly.classList.add("on");
   await wait(30);
   const x = Math.max(8, Math.min(innerWidth - 74, r.right + 10)), y = Math.max(8, Math.min(innerHeight - 80, r.top + r.height / 2 - 31));
   fly.style.transition = "transform .9s cubic-bezier(.77,0,.175,1)"; fly.style.transform = `translate(${x}px,${y}px) scale(1)`;
   await wait(900);
+  { const r2 = el.getBoundingClientRect(); fly.style.transition = "transform .25s ease"; fly.style.transform = `translate(${Math.max(8, Math.min(innerWidth - 74, r2.right + 10))}px,${Math.max(8, Math.min(innerHeight - 80, r2.top + r2.height / 2 - 31))}px) scale(1)`; }
   el.classList.add("fahd-spot"); if (el.matches("input,select")) el.focus({ preventScroll: true });
   await wait(4200);
   el.classList.remove("fahd-spot"); fly.classList.remove("on");
