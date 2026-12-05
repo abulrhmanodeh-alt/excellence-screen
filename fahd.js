@@ -127,8 +127,8 @@ const css = `
 .fh-form button{border:0;border-radius:12px;padding:0 14px;font:inherit;font-weight:800;background:linear-gradient(135deg,#27c7a1,#16977a);color:#03231c;cursor:pointer}
 #fahd-fly{position:fixed;top:0;left:0;width:62px;height:62px;z-index:70;pointer-events:none;opacity:0;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
 #fahd-fly.on{opacity:1}
-#fahd-fly .hand{position:absolute;bottom:-10px;inset-inline-end:-14px;font-size:30px;animation:fhPoint .6s ease-in-out infinite alternate}
-@keyframes fhPoint{to{transform:translate(-5px,-5px)}}
+#fahd-fly .hand{position:absolute;bottom:-10px;left:-18px;font-size:30px;animation:fhPoint .6s ease-in-out infinite alternate}
+@keyframes fhPoint{to{transform:translate(-6px,-3px)}}
 .fahd-spot{outline:3px solid #e9b949!important;outline-offset:5px;border-radius:12px;animation:fhSpot 1.1s ease-in-out 4;position:relative;z-index:5}
 @keyframes fhSpot{50%{outline-color:rgba(233,185,73,.15);box-shadow:0 0 0 12px rgba(233,185,73,.12)}}
 @media (prefers-reduced-motion:reduce){#fahd-btn .tip,.fahd-face .bob,.fahd-face .eye,.fahd-spot,#fahd-fly .hand{animation:none}}
@@ -158,7 +158,7 @@ panel.id = "fahd-panel"; panel.setAttribute("role", "dialog"); panel.setAttribut
 panel.innerHTML = `<div class="fh-head"><div class="av">${FACE}</div><div><b>فهد</b><small>مساعدك الشخصي • ذكاء اصطناعي</small></div><div class="x"><button type="button" id="fh-mute" aria-label="كتم الصوت">🔊</button><button type="button" id="fh-close" aria-label="إغلاق">✕</button></div></div>
 <div class="fh-msgs" id="fh-msgs" aria-live="polite"></div><div class="fh-sug" id="fh-sug"></div>
 <form class="fh-form" id="fh-form"><input id="fh-in" autocomplete="off" placeholder="اسأل فهد… مثلاً: وين أختار الصف؟" aria-label="اكتب سؤالك لفهد"><button>إرسال</button></form>`;
-const fly = document.createElement("div"); fly.id = "fahd-fly"; fly.setAttribute("aria-hidden", "true"); fly.innerHTML = FACE + `<span class="hand">👉</span>`;
+const fly = document.createElement("div"); fly.id = "fahd-fly"; fly.setAttribute("aria-hidden", "true"); fly.innerHTML = FACE + `<span class="hand">👈</span>`;
 document.body.append(panel, btn, fly);
 
 const SUG = isDash ? ["وين أضيف معلم؟", "كيف أعدل رصد؟", "وين سجل العمليات؟", "وين أضيف راصد؟"] : ["وين أختار الصف؟", "كيف أختار الطالب؟", "وين أحط النقاط؟", "وين أغير الراصد؟"];
@@ -209,16 +209,17 @@ async function goTo(a) {
   if (a.v) { nav(a.v); await wait(350); }
   const sel = a.t && a.t(); const el = sel && (document.querySelector(sel));
   if (!el) return;
-  if (innerWidth < 900) close();
+  const wasOpen = panel.classList.contains("open"); panel.classList.remove("open");
   el.scrollIntoView({ behavior: "smooth", block: "center" });
   await wait(550);
   const r = el.getBoundingClientRect(), b = btn.getBoundingClientRect();
   fly.style.transition = "none"; fly.style.transform = `translate(${b.left + 6}px,${b.top + 6}px) scale(.6)`; fly.classList.add("on");
   await wait(30);
-  const x = Math.max(8, Math.min(innerWidth - 80, r.left - 70)), y = Math.max(8, Math.min(innerHeight - 80, r.top + r.height / 2 - 31));
+  const x = Math.max(8, Math.min(innerWidth - 74, r.right + 10)), y = Math.max(8, Math.min(innerHeight - 80, r.top + r.height / 2 - 31));
   fly.style.transition = "transform .9s cubic-bezier(.77,0,.175,1)"; fly.style.transform = `translate(${x}px,${y}px) scale(1)`;
   await wait(900);
   el.classList.add("fahd-spot"); if (el.matches("input,select")) el.focus({ preventScroll: true });
   await wait(4200);
   el.classList.remove("fahd-spot"); fly.classList.remove("on");
+  if (wasOpen) panel.classList.add("open");
 }
