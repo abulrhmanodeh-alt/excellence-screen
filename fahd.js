@@ -155,12 +155,12 @@ $("#fh-sug").innerHTML = SUG.map(s => `<button type="button">${s}</button>`).joi
 let muted = localStorage.getItem("fahd-mute") === "1"; $("#fh-mute").textContent = muted ? "🔇" : "🔊";
 const CLIPS = { greet: "fahd-greet.mp3", sorry: "fahd-sorry.mp3", go: "fahd-go.mp3", hi: "fahd-hi.mp3" };
 let cur = null;
-const ACL = new Set(["observer","class","student","points","teacher","date","send","recent","display","login","overview","rasd","records","edit_record","delete_record","search_records","observers","add_teacher"]);
+const ACL = new Set(["observer","class","student","points","teacher","date","send","recent","display","login","overview","rasd","records","edit_record","delete_record","search_records","observers","add_teacher","students","add_observer","teachers","logs","sync","logout","unknown"]);
 function say(text, kind) {
   const all = [btn, panel];
   const stop = () => all.forEach(e => e.classList.remove("talking"));
   if (cur) { cur.pause(); cur = null; stop(); }
-  if (!kind) { if (text === GREETING) kind = "greet"; else if (text === OUT || /عذراً|عذرا/.test(text)) kind = "sorry"; else if (/^(هلا|أهلا|اهلا|مرحبا|السلام)/.test(text)) kind = "hi"; }
+  if (!kind) { if (text === GREETING) kind = "greet"; else if (text === OUT || /عذراً|عذرا/.test(text)) kind = "sorry"; else if (/^(هلا|أهلا|اهلا|مرحبا|السلام)/.test(text)) kind = "hi"; else if (/ما فهمت|وضّح|وضح لي|ما وضح/.test(text)) kind = "a:unknown"; }
   if (muted || !kind) return;
   const src = kind.startsWith("a:") ? "fahd-a-" + kind.slice(2) + ".mp3" : CLIPS[kind];
   const au = new Audio(new URL(src, document.baseURI).href); cur = au;
