@@ -111,8 +111,27 @@ listenObservers(list=>{
 $("gateList").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;observer=b.dataset.o;store.set("observer",observer);$("whoName").textContent=observer;$("gate").hidden=true;};
 if(window!==window.top){$("home").hidden=true;$("intro").remove();}
 else{ const d=document.querySelector("#intro .dust"); for(let i=0;i<26;i++){const e=document.createElement("i");e.style.left=(Math.random()*100)+"%";e.style.animationDuration=(7+Math.random()*8)+"s";e.style.animationDelay=(Math.random()*6)+"s";const s=1+Math.random()*3;e.style.width=e.style.height=s+"px";d.appendChild(e);}
-  setTimeout(()=>{$("intro").classList.add("ready");$("introGo").focus({preventScroll:true});},3000);
-  $("introGo").onclick=()=>{const it=$("intro");it.classList.add("out");setTimeout(()=>it.remove(),800);}; }
+
+  // أصوات هادئة (تُولَّد بالمتصفح)
+  let AC=null, pad=null;
+  const ac=()=>{ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; };
+  const echo=(c,dst)=>{ const d=c.createDelay(); d.delayTime.value=.32; const fb=c.createGain(); fb.gain.value=.35; const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2200; d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(dst); return d; };
+  function startPad(){ const c=ac(); if(!c||pad) return; if(c.state!=="running") return;
+    const out=c.createGain(); out.gain.setValueAtTime(0,c.currentTime); out.gain.linearRampToValueAtTime(.05,c.currentTime+2.5); out.connect(c.destination);
+    const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=900; lp.connect(out);
+    const os=[130.81,196,261.63,329.63].map((f,i)=>{ const o=c.createOscillator(); o.type=i%2?"triangle":"sine"; o.frequency.value=f; o.detune.value=(i-1.5)*4; const g=c.createGain(); g.gain.value=i>1?.35:.6; o.connect(g); g.connect(lp); o.start(); return o; });
+    const lfo=c.createOscillator(); lfo.frequency.value=.12; const lg=c.createGain(); lg.gain.value=300; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    pad={out,os:[...os,lfo]};
+    [0,.9,1.8].forEach((t,i)=>setTimeout(()=>bell([523.25,659.25,783.99][i],.05),1200+t*1000)); }
+  function stopPad(){ if(!pad||!AC) return; const t=AC.currentTime; pad.out.gain.cancelScheduledValues(t); pad.out.gain.setValueAtTime(pad.out.gain.value,t); pad.out.gain.linearRampToValueAtTime(0,t+1.4); const p=pad; pad=null; setTimeout(()=>p.os.forEach(o=>{try{o.stop()}catch(e){}}),1600); }
+  function bell(f,v){ const c=ac(); if(!c||c.state!=="running") return; const t=c.currentTime, m=c.createGain(); m.connect(c.destination); const e=echo(c,c.destination); m.connect(e);
+    [[1,1],[2.01,.35],[3.02,.15]].forEach(([k,a])=>{ const o=c.createOscillator(); o.type="sine"; o.frequency.value=f*k; const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*a,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+2.6); o.connect(g); g.connect(m); o.start(t); o.stop(t+2.7); }); }
+  function chime(){ const c=ac(); if(!c) return; c.resume().then(()=>{ [659.25,783.99,987.77,1318.51].forEach((f,i)=>setTimeout(()=>bell(f,.07),i*110)); }); }
+  try{ ac(); AC&&AC.resume().then(()=>startPad()).catch(()=>{}); setTimeout(startPad,300); }catch(e){}
+  const wake=()=>{ const c=ac(); c&&c.resume().then(startPad); };
+  $("intro").addEventListener("pointerdown",wake,{once:true}); $("intro").addEventListener("keydown",wake,{once:true});
+  setTimeout(()=>{$("intro").classList.add("ready");bell(880,.045);$("introGo").focus({preventScroll:true});},3000);
+  $("introGo").onclick=()=>{chime();stopPad();const it=$("intro");it.classList.add("out");setTimeout(()=>it.remove(),800);}; }
 $("goRasd").onclick=()=>{$("home").hidden=true;};
 $("chg").onclick=()=>{$("gate").hidden=false;};
 // الصف والطلاب
