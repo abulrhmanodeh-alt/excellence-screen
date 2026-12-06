@@ -29,11 +29,22 @@ td.p{color:var(--mint);font-weight:800}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
 #gate h2{font-size:26px;margin:14px 0 4px}#gate .chips{justify-content:center;margin-top:18px}#gate .chip{font-size:18px;padding:12px 20px}
 #gate[hidden]{display:none}
+#home{position:fixed;inset:0;z-index:35;background:var(--board);display:grid;place-items:center;padding:20px}
+#home[hidden]{display:none}
+#home .card{max-width:600px;width:100%;text-align:center;padding:28px 22px;display:grid;gap:14px;justify-items:center}
+#home .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;margin-top:8px}
+#home .opt{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 14px;border-radius:16px;border:1px solid var(--edge-2);background:#0b1c21;font-size:20px;font-weight:800;color:var(--chalk);text-decoration:none;transition:transform .12s var(--ease-out),border-color .15s ease}
+#home .opt span{font-size:38px}#home .opt small{font-size:13px;font-weight:500;color:var(--chalk-3)}
+#home .opt:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){#home .opt:hover{border-color:var(--mint)}}
+@media (max-width:420px){#home .opts{grid-template-columns:1fr}}
 #done{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(6,18,21,.82);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s var(--ease-out)}#done.show{opacity:1;pointer-events:auto}#done .box{text-align:center;transform:scale(.92);transition:transform .3s var(--ease-out)}#done.show .box{transform:none}#done svg{width:150px;height:150px}#done circle{fill:none;stroke:var(--mint);stroke-width:6;stroke-dasharray:440;stroke-dashoffset:440}#done path{fill:none;stroke:var(--mint);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:110;stroke-dashoffset:110}#done.show circle{animation:dr .55s var(--ease-out) forwards}#done.show path{animation:dr .4s var(--ease-out) .45s forwards}@keyframes dr{to{stroke-dashoffset:0}}#done h2{font-size:30px;margin-top:14px}#done p{color:var(--chalk-2);font-weight:700;margin-top:6px;font-size:17px}
 @media(max-width:560px){.row2{grid-template-columns:1fr}header h1{font-size:17px}}
 </style>
 </head>
 <body>
+<div id="home"><div class="card"><img class="logo" src="logo.png" alt="وزارة التعليم"><h2 style="font-size:26px">وش تبي تسوي؟</h2>
+<div class="opts"><button type="button" class="opt" id="goRasd"><span aria-hidden="true">✍️</span>الرصد<small>رصد نقاط الطلاب</small></button><a class="opt" href="question.html"><span aria-hidden="true">❓</span>سؤال الأسبوع<small>وضع سؤال يظهر على شاشة العرض</small></a></div></div></div>
 <div id="gate"><div class="card"><img class="logo" src="logo.png" alt="وزارة التعليم"><h2>من الراصد الآن؟</h2><p class="muted">اختر اسمك للبدء في الرصد</p><div class="chips" id="gateList"><span class="skel" style="width:60%;height:44px"></span></div></div></div>
 <header>
   <img class="logo" src="logo.png" alt="وزارة التعليم" style="height:44px">
@@ -67,6 +78,8 @@ listenObservers(list=>{
   $("gateList").innerHTML=act.map(o=>`<button class="chip" data-o="${esc(o.name)}">${esc(o.name)}</button>`).join("");
 });
 $("gateList").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;observer=b.dataset.o;store.set("observer",observer);$("whoName").textContent=observer;$("gate").hidden=true;};
+if(window!==window.top)$("home").hidden=true;
+$("goRasd").onclick=()=>{$("home").hidden=true;};
 $("chg").onclick=()=>{$("gate").hidden=false;};
 // الصف والطلاب
 $("classes").innerHTML=CLASSES.map((c,i)=>`<button class="chip" data-i="${i}" aria-pressed="false">${esc(c)}</button>`).join("");

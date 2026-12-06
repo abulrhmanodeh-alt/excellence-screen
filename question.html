@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سؤال الأسبوع — مسابقة التميز</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0a1a1e">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+<style>
+header{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--edge)}
+header h1{font-size:22px;font-weight:800}header .sub{color:var(--chalk-3);font-size:14px}
+header .back{margin-inline-start:auto}
+main{max-width:1100px;margin:auto;padding:18px;display:grid;gap:16px}
+textarea{font:inherit;font-size:17px;width:100%;min-height:120px;padding:12px 14px;border-radius:10px;border:1px solid var(--edge-2);background:#081418;color:var(--chalk);resize:vertical}
+textarea:focus{border-color:var(--mint);outline:none}
+.cnt{color:var(--chalk-3);font-size:13px;margin-top:6px}
+.big{aspect-ratio:16/10;max-height:46vh;margin-inline:auto;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:56vh;overflow:auto;padding:4px}
+.tp{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:14px;border:2px solid transparent;background:#0b1c21;text-align:center;font-size:13px;color:var(--chalk-2)}
+.tp .mini{aspect-ratio:16/10;pointer-events:none}
+.tp[aria-pressed="true"]{border-color:var(--mint);color:var(--chalk);font-weight:800}
+@media (hover:hover) and (pointer:fine){.tp:hover{border-color:var(--edge-2)}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:760px){.row2{grid-template-columns:1fr}}
+.lock{text-align:center;display:grid;gap:12px;justify-items:center}
+.lock .big{max-width:720px}
+.go{width:100%;padding:15px;font-size:18px}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="logo.png" alt="وزارة التعليم" style="height:44px">
+  <div><h1>سؤال الأسبوع</h1><div class="sub">يظهر على شاشة العرض مع ترتيب الطلاب</div></div>
+  <a class="btn ghost sm back" href="rasd.html">رجوع</a>
+</header>
+<main id="m"><div class="card"><span class="skel" style="display:block;height:60px"></span></div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import { $, store, addLog } from "./app.js?v=3";
+import { TEMPLATES, slide, listenWeek, createWeek, nextFriday, arDate, weekKey } from "./qtpl.js?v=1";
+let tpl = 0, text = "", by = store.get("observer") || "", confirm = false, existing;
+let tt; function toast(t,bad){const e=$("toast");e.textContent=t;e.className="toast show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",4000);}
+const SAMPLE = "اكتب سؤالك هنا…";
+function locked(q){
+  $("m").innerHTML = `<div class="card lock">
+    <div class="big">${slide(q.text, q.tpl, q.by ? "— " + q.by : "")}</div>
+    <h2 style="font-size:20px">تم وضع سؤال هذا الأسبوع ✅</h2>
+    <p class="muted">يمكن وضع سؤال جديد يوم <b style="color:var(--chalk)">${arDate(nextFriday())}</b>.<br>لتعديل السؤال الحالي: من لوحة التحكم ← سؤال الأسبوع.</p>
+    <a class="btn ghost" href="rasd.html">رجوع</a></div>`;
+}
+function form(){
+  $("m").innerHTML = `
+  <div class="row2">
+    <section class="card" style="display:grid;gap:12px">
+      <div><label class="label" for="qText">السؤال</label><textarea id="qText" maxlength="400" placeholder="مثال: ما أكبر كوكب في المجموعة الشمسية؟"></textarea><div class="cnt"><span id="qn">0</span> / 400</div></div>
+      <div><label class="label" for="qBy">اسمك (يظهر تحت السؤال — اختياري)</label><input id="qBy" maxlength="90" placeholder="مثال: أ. محمد"></div>
+      <p class="muted" style="font-size:14px">⚠️ بعد الإرسال لا يمكن وضع سؤال جديد إلا يوم الجمعة. التعديل يكون من لوحة التحكم فقط.</p>
+      <button class="btn go" id="qSend">نشر السؤال على شاشة العرض</button>
+    </section>
+    <section class="card"><span class="label">المعاينة — <span id="tName"></span></span><div class="big" id="prev"></div></section>
+  </div>
+  <section class="card"><span class="label">اختر شكل الشريحة (٦٤ قالب)</span><div class="grid" id="grid" role="group" aria-label="القوالب"></div></section>`;
+  $("qBy").value = by;
+  $("grid").innerHTML = TEMPLATES.map(t => `<button type="button" class="tp" data-t="${t.id}" aria-pressed="${t.id===tpl}" aria-label="قالب ${t.name}"><div class="mini">${slide("سؤال الأسبوع", t.id, "", "small")}</div>${t.name}</button>`).join("");
+  $("grid").onclick = e => { const b = e.target.closest(".tp"); if(!b) return; tpl = +b.dataset.t; [...$("grid").children].forEach(x => x.setAttribute("aria-pressed", x === b)); confirm=false; upd(); };
+  $("qText").oninput = () => { text = $("qText").value; $("qn").textContent = text.length; confirm=false; upd(); };
+  $("qBy").oninput = () => { by = $("qBy").value; upd(); };
+  $("qSend").onclick = send;
+  upd();
+}
+function upd(){
+  $("prev").innerHTML = slide(text.trim() || SAMPLE, tpl, by.trim() ? "— " + by.trim() : "");
+  $("tName").textContent = TEMPLATES[tpl].name;
+  $("qSend").textContent = confirm ? "تأكيد النشر (لا يمكن التغيير حتى الجمعة)" : "نشر السؤال على شاشة العرض";
+}
+async function send(){
+  if(!text.trim()) return toast("اكتب السؤال أولاً", 1);
+  if(!confirm){ confirm = true; upd(); return; }
+  $("qSend").disabled = true;
+  try { await createWeek({ text, tpl, by: by.trim() }); addLog("question", by.trim() || "—", "سؤال الأسبوع: " + text.trim().slice(0,300)); toast("تم نشر سؤال الأسبوع ✅"); }
+  catch(e){ toast("تعذّر النشر — ربما تم وضع سؤال هذا الأسبوع مسبقاً", 1); $("qSend").disabled = false; confirm=false; upd(); }
+}
+let shown = null;
+listenWeek(q => { existing = q; const st = q ? "lock" : "form"; if (st === shown && st === "form") return; shown = st; q ? locked(q) : form(); },
+  () => { $("m").innerHTML = `<div class="card">تعذّر الاتصال، حدّث الصفحة.</div>`; });
+</script>
+</body>
+</html>
