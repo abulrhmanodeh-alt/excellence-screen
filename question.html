@@ -38,13 +38,13 @@ textarea:focus{border-color:var(--mint);outline:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { $, store, addLog } from "./app.js?v=3";
-import { TEMPLATES, slide, listenWeek, createWeek, nextFriday, arDate, weekKey } from "./qtpl.js?v=2";
-let tpl = 0, text = "", by = store.get("observer") || "", confirm = false, existing;
+import { TEMPLATES, slide, listenWeek, createWeek, nextFriday, arDate, weekKey } from "./qtpl.js?v=3";
+let tpl = 0, text = "", by = "", confirm = false, existing;
 let tt; function toast(t,bad){const e=$("toast");e.textContent=t;e.className="toast show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",4000);}
 const SAMPLE = "اكتب سؤالك هنا…";
 function locked(q){
   $("m").innerHTML = `<div class="card lock">
-    <div class="big">${slide(q.text, q.tpl, q.by ? "— " + q.by : "")}</div>
+    <div class="big">${slide(q.text, q.tpl, q.by || "")}</div>
     <h2 style="font-size:20px">تم وضع سؤال هذا الأسبوع ✅</h2>
     <p class="muted">يمكن وضع سؤال جديد يوم <b style="color:var(--chalk)">${arDate(nextFriday())}</b>.<br>لتعديل السؤال الحالي: من لوحة التحكم ← سؤال الأسبوع.</p>
     <a class="btn ghost" href="rasd.html">رجوع</a></div>`;
@@ -54,7 +54,7 @@ function form(){
   <div class="row2">
     <section class="card" style="display:grid;gap:12px">
       <div><label class="label" for="qText">السؤال</label><textarea id="qText" maxlength="400" placeholder="مثال: ما أكبر كوكب في المجموعة الشمسية؟"></textarea><div class="cnt"><span id="qn">0</span> / 400</div></div>
-      <div><label class="label" for="qBy">اسمك (يظهر تحت السؤال — اختياري)</label><input id="qBy" maxlength="90" placeholder="مثال: أ. محمد"></div>
+      <div><label class="label" for="qBy">ملاحظة (اختياري)</label><input id="qBy" maxlength="90" placeholder="اكتب ملاحظة إذا أردت"></div>
       <p class="muted" style="font-size:14px">⚠️ بعد الإرسال لا يمكن وضع سؤال جديد إلا يوم الجمعة. التعديل يكون من لوحة التحكم فقط.</p>
       <button class="btn go" id="qSend">نشر السؤال على شاشة العرض</button>
     </section>
@@ -70,7 +70,7 @@ function form(){
   upd();
 }
 function upd(){
-  $("prev").innerHTML = slide(text.trim() || SAMPLE, tpl, by.trim() ? "— " + by.trim() : "");
+  $("prev").innerHTML = slide(text.trim() || SAMPLE, tpl, by.trim());
   $("tName").textContent = TEMPLATES[tpl].name;
   $("qSend").textContent = confirm ? "تأكيد النشر (لا يمكن التغيير حتى الجمعة)" : "نشر السؤال على شاشة العرض";
 }
