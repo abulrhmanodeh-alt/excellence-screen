@@ -131,7 +131,9 @@ else{ const d=document.querySelector("#intro .dust"); for(let i=0;i<26;i++){cons
   const wake=()=>{ const c=ac(); c&&c.resume().then(startPad); };
   $("intro").addEventListener("pointerdown",wake,{once:true}); $("intro").addEventListener("keydown",wake,{once:true});
   setTimeout(()=>{$("intro").classList.add("ready");bell(880,.045);$("introGo").focus({preventScroll:true});},3000);
-  $("introGo").onclick=()=>{chime();stopPad();const it=$("intro");it.classList.add("out");setTimeout(()=>it.remove(),800);}; }
+  $("introGo").onclick=()=>{chime();stopPad();
+    if(localStorage.getItem("fahd-mute")!=="1"){ const g=new Audio("fahd-greet.mp3"); g.preload="auto"; setTimeout(()=>{ const b=document.getElementById("fahd-btn"); g.onplay=()=>b&&b.classList.add("talking"); g.onended=g.onpause=()=>b&&b.classList.remove("talking"); g.play().catch(()=>{}); },1300); }
+    const it=$("intro");it.classList.add("out");setTimeout(()=>it.remove(),800);}; }
 $("goRasd").onclick=()=>{$("home").hidden=true;};
 $("chg").onclick=()=>{$("gate").hidden=false;};
 // الصف والطلاب
