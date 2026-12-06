@@ -19,7 +19,8 @@ for (let p = 0; p < 8; p++) for (let l = 0; l < 8; l++)
   TEMPLATES.push({ id: p * 8 + l, name: `${PAL[p][0]} · ${LAY[l]}`, bg: PAL[p][1], fg: PAL[p][2], ac: PAL[p][3], l });
 
 const CSS = `
-.qs{container-type:inline-size;position:relative;overflow:hidden;width:100%;height:100%;min-height:0;box-sizing:border-box;background:var(--bg);color:var(--fg);border-radius:18px;padding:7cqw 7cqw;display:flex;flex-direction:column;justify-content:center;gap:4cqw;text-align:center;font-family:"Tajawal",sans-serif}
+.qw{container-type:inline-size;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;border-radius:18px}
+.qs{position:relative;overflow:hidden;width:100%;height:100%;min-height:0;box-sizing:border-box;background:var(--bg);color:var(--fg);border-radius:18px;padding:7cqw 7cqw;display:flex;flex-direction:column;justify-content:center;gap:4cqw;text-align:center;font-family:"Tajawal",sans-serif}
 .qs .qk{font-weight:800;font-size:4.6cqw;color:var(--ac);letter-spacing:0;position:relative;z-index:1}
 .qs .qt{font-weight:800;font-size:clamp(10px,7.2cqw,64px);line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;position:relative;z-index:1}
 .qs .qd{font-weight:700;font-size:3.6cqw;opacity:.75;position:relative;z-index:1}
@@ -42,7 +43,7 @@ if (!document.getElementById("qtpl-css")) { const s = document.createElement("st
 
 export function slide(text, tpl, sub = "", extra = "") {
   const t = TEMPLATES[(tpl | 0) % 64] || TEMPLATES[0];
-  return `<div class="qs l${t.l} ${extra}" style="--bg:${t.bg};--fg:${t.fg};--ac:${t.ac}"><div class="qk">سؤال الأسبوع</div><div class="qt">${esc(text)}</div>${sub ? `<div class="qd">${esc(sub)}</div>` : ""}</div>`;
+  return `<div class="qw"><div class="qs l${t.l} ${extra}" style="--bg:${t.bg};--fg:${t.fg};--ac:${t.ac}"><div class="qk">سؤال الأسبوع</div><div class="qt">${esc(text)}</div>${sub ? `<div class="qd">${esc(sub)}</div>` : ""}</div></div>`;
 }
 
 // الأسبوع يبدأ يوم الجمعة بتوقيت الرياض

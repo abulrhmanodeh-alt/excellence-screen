@@ -18,7 +18,7 @@ textarea:focus{border-color:var(--mint);outline:none}
 .big{aspect-ratio:16/10;max-height:46vh;margin-inline:auto;width:100%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:56vh;overflow:auto;padding:4px}
 .tp{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:14px;border:2px solid transparent;background:#0b1c21;text-align:center;font-size:13px;color:var(--chalk-2)}
-.tp .mini{aspect-ratio:16/10;pointer-events:none}
+.tp .mini{aspect-ratio:16/10;pointer-events:none;overflow:hidden;min-width:0}
 .tp[aria-pressed="true"]{border-color:var(--mint);color:var(--chalk);font-weight:800}
 @media (hover:hover) and (pointer:fine){.tp:hover{border-color:var(--edge-2)}}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
@@ -38,7 +38,7 @@ textarea:focus{border-color:var(--mint);outline:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { $, store, addLog } from "./app.js?v=3";
-import { TEMPLATES, slide, listenWeek, createWeek, nextFriday, arDate, weekKey } from "./qtpl.js?v=1";
+import { TEMPLATES, slide, listenWeek, createWeek, nextFriday, arDate, weekKey } from "./qtpl.js?v=2";
 let tpl = 0, text = "", by = store.get("observer") || "", confirm = false, existing;
 let tt; function toast(t,bad){const e=$("toast");e.textContent=t;e.className="toast show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",4000);}
 const SAMPLE = "اكتب سؤالك هنا…";
