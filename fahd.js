@@ -188,7 +188,7 @@ async function ask(q) {
   ty.remove();
   if (res.action && loggedOut() && res.action.id !== "login") res = { action: DASH[0], reply: "لازم تسجّل دخول أول بحساب المدير، هذا مكان الدخول 👇" };
   if (res.action && gateOpen() && res.action.id !== "observer") res = { action: RASD[0], reply: "أول شيء اختر اسمك كراصد من هنا 👇 بعدها أوديك لأي مكان تبيه." };
-  add(res.reply); say(res.reply, res.action && res.action !== "none" ? (ACL.has(res.action) ? "a:" + res.action : "go") : undefined);
+  add(res.reply); { const aid = typeof res.action === "string" ? res.action : res.action && res.action.id; say(res.reply, aid && aid !== "none" ? (ACL.has(aid) ? "a:" + aid : "go") : undefined); }
   if (res.action) await goTo(res.action);
   busy = false;
 }
