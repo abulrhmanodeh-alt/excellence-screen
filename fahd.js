@@ -106,7 +106,7 @@ async function askAI(q) {
   const m = await model();
   const ctx = isDash ? dataCtx() : "";
   if (ctx) q = "البيانات الحالية:\n" + ctx + "\n\nسؤال المستخدم: " + q;
-  const r = await Promise.race([m.generateContent(q), wait(12000).then(() => { throw new Error("timeout"); })]);
+  const r = await Promise.race([m.generateContent(q), wait(ctx ? 35000 : 12000).then(() => { throw new Error("timeout"); })]);
   const j = JSON.parse(r.response.text());
   if (j.action === "data") return { action: null, reply: String(j.reply || ""), data: true };
   return { action: ACTIONS.find(a => a.id === j.action) || null, reply: String(j.reply || "") };
