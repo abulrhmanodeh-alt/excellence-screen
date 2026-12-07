@@ -147,7 +147,13 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
     </section>
 
     <section class="view" id="v-newyear">
-      <div class="card" style="display:grid;gap:14px">
+      <div class="card" id="nyWarn" role="alertdialog" aria-labelledby="nyWT" style="max-width:640px;margin:24px auto;text-align:center;display:grid;gap:14px;justify-items:center;border-color:rgba(226,96,79,.55);background:linear-gradient(180deg,rgba(226,96,79,.10),var(--board-2))">
+        <div aria-hidden="true" style="font-size:52px;line-height:1">⚠️</div>
+        <h3 id="nyWT" style="font-size:22px;color:#ffb3a8">تحذير</h3>
+        <p style="font-size:16px;line-height:1.9">جميع الأفعال التي سوف تفعلها في هذه الصفحة <b>حساسة</b>، وقد تغيّر قوائم الطلاب والصفوف وتبدأ النقاط من صفر لجميع الطلاب.<br>تأكد قبل تنفيذ أي خطوة.</p>
+        <button class="btn danger" id="nyAgree" type="button" style="min-width:160px">موافق</button>
+      </div>
+      <div class="card" id="nyBody" hidden style="display:grid;gap:14px">
         <h3 style="font-size:20px">🎓 عام دراسي جديد</h3>
         <p class="muted" style="font-size:14.5px;line-height:1.8">عند التنفيذ: <b style="color:var(--chalk)">طلاب ثالث متوسط يتخرجون</b>، وطلاب ثاني ← ثالث، وطلاب أول ← ثاني (بنفس الشعبة)، وطلاب أول متوسط الجدد يُؤخذون من ملفات الإكسل. نقاط الجميع تبدأ من صفر، والرصد القديم يبقى محفوظاً كأرشيف ولا يُحذف.</p>
         <div><label class="label" for="nyFiles">١) ارفع ملفات الإكسل لطلاب أول متوسط الجدد (حتى ٣ ملفات)</label><input type="file" id="nyFiles" accept=".xlsx,.xls,.csv" multiple><span class="muted" id="nyN" style="font-size:13px"></span></div>
@@ -155,6 +161,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
         <div id="nyPrev"></div>
         <button class="btn danger" id="nyGo" type="button" disabled>٣) عام دراسي جديد</button>
       </div>
+      <style>#nyBody[hidden],#nyWarn[hidden]{display:none!important}</style>
     </section>
 
     <section class="view" id="v-logs"><div class="card" style="padding:0"><div class="scroll"><table class="tbl"><thead><tr><th>الوقت</th><th>العملية</th><th>بواسطة</th><th>التفاصيل</th></tr></thead><tbody id="logBody"></tbody></table></div></div></section>
@@ -318,6 +325,9 @@ import("./qtpl.js?v=5").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey,
 // ---- نهاية العام: عام دراسي جديد ----
 (() => {
   let parsed = null; // {0:[...],1:[...],2:[...]} طلاب أول متوسط الجدد حسب الشعبة
+  const nyLock = () => { $("nyWarn").hidden = false; $("nyBody").hidden = true; };
+  document.querySelector('[data-v="newyear"]').addEventListener("click", nyLock);
+  $("nyAgree").onclick = () => { $("nyWarn").hidden = true; $("nyBody").hidden = false; };
   const SEC = ["أ", "ب", "جـ"];
   const normSec = s => { s = String(s || "").trim().replace(/[ًٌٍَُِّْـ]/g, ""); if (/^(أ|ا|1|١|a)$/i.test(s)) return 0; if (/^(ب|2|٢|b)$/i.test(s)) return 1; if (/^(ج|3|٣|c)$/i.test(s)) return 2; return -1; };
   const show = () => {
