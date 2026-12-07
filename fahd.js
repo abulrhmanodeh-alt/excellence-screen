@@ -65,17 +65,50 @@ function model() {
 ${list}
 رد دائماً بـ JSON فقط بهذا الشكل: {"action":"<id أو none>","reply":"<ردك>"}
 - إذا السؤال عن مكان أو طريقة شيء في التطبيق: اختر أنسب action واشرح باختصار وين يضغط.
-- إذا تحية أو سؤال عنك: action = none ورد بلطف.
+- إذا تحية أو سؤال عنك: action = none ورد بلطف.${isDash ? `
+- إذا السؤال عن أرقام أو نقاط أو إحصائيات (طالب، صف، راصد، معلم، اليوم، الأسبوع، الأعلى، المجموع): action = "data" وجاوب من «البيانات الحالية» المرفقة مع السؤال فقط وبدقة، ويجوز أن يكون الرد عدة أسطر قصيرة. لا تخترع أرقاماً؛ إذا المعلومة غير موجودة قل ذلك.` : ""}
 - إذا السؤال خارج التطبيق (معلومات عامة، برمجة، أي موضوع ثاني): action = none و reply = "${OUT}"`,
       generationConfig: { responseMimeType: "application/json", temperature: 0.3 },
     });
   })();
   return modelP;
 }
+// بيانات الرصد (لوحة التحكم فقط) — تُستخدم لأسئلة الأرقام
+let RECS = null;
+if (isDash) import("./app.js?v=4").then(M => M.listenRecords(r => { RECS = { r, M }; })).catch(() => {});
+function dataCtx() {
+  if (!RECS) return "";
+  const { r, M } = RECS, start = M.YEAR_START || 0, now = Date.now(), td = M.today();
+  const live = r.filter(x => !x.deleted && (x.ts || 0) >= start);
+  const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+  const cls = {}, clsN = {}, obs = {}, obsW = {}, obsT = {}, tch = {}, tchN = {};
+  let ptsT = 0, nT = 0, ptsW = 0, nW = 0;
+  for (const x of live) {
+    const p = +x.points || 0, c = M.shortClass(x.cls), w = now - (x.ts || 0) < 7 * 864e5, t = x.date === td;
+    add(cls, c, p); add(clsN, c, 1); add(obs, x.observer || "—", 1); add(tch, x.teacher || "—", p); add(tchN, x.teacher || "—", 1);
+    if (w) { add(obsW, x.observer || "—", 1); ptsW += p; nW++; } if (t) { add(obsT, x.observer || "—", 1); ptsT += p; nT++; }
+  }
+  const L = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ": " + v).join(" | ");
+  const st = M.totals(r).map((s, i) => `${i + 1}. ${s.name} ‹${s.short}›: ${s.points} نقطة (${s.count} رصد)`).join("\n");
+  return `تاريخ اليوم: ${td}
+إجمالي الرصد: ${live.length} رصد، مجموع النقاط: ${live.reduce((a, x) => a + (+x.points || 0), 0)}
+اليوم: ${nT} رصد، ${ptsT} نقطة | آخر 7 أيام: ${nW} رصد، ${ptsW} نقطة
+النقاط حسب الصف: ${L(cls)}
+عدد الرصد حسب الصف: ${L(clsN)}
+عدد الرصد لكل راصد (الكل): ${L(obs)}
+عدد الرصد لكل راصد (آخر 7 أيام): ${L(obsW) || "لا يوجد"}
+عدد الرصد لكل راصد (اليوم): ${L(obsT) || "لا يوجد"}
+النقاط حسب المعلم: ${L(tch)}
+ترتيب الطلاب (الاسم ‹الصف›: النقاط):
+${st || "لا يوجد رصد بعد"}`;
+}
 async function askAI(q) {
   const m = await model();
+  const ctx = isDash ? dataCtx() : "";
+  if (ctx) q = "البيانات الحالية:\n" + ctx + "\n\nسؤال المستخدم: " + q;
   const r = await Promise.race([m.generateContent(q), wait(12000).then(() => { throw new Error("timeout"); })]);
   const j = JSON.parse(r.response.text());
+  if (j.action === "data") return { action: null, reply: String(j.reply || ""), data: true };
   return { action: ACTIONS.find(a => a.id === j.action) || null, reply: String(j.reply || "") };
 }
 // فهم محلي احتياطي
@@ -188,7 +221,7 @@ async function ask(q) {
   ty.remove();
   if (res.action && loggedOut() && res.action.id !== "login") res = { action: DASH[0], reply: "لازم تسجّل دخول أول بحساب المدير، هذا مكان الدخول 👇" };
   if (res.action && gateOpen() && res.action.id !== "observer") res = { action: RASD[0], reply: "أول شيء اختر اسمك كراصد من هنا 👇 بعدها أوديك لأي مكان تبيه." };
-  add(res.reply); { const aid = typeof res.action === "string" ? res.action : res.action && res.action.id; say(res.reply, aid && aid !== "none" ? (ACL.has(aid) ? "a:" + aid : "go") : undefined); }
+  add(res.reply); if (!res.data) { const aid = typeof res.action === "string" ? res.action : res.action && res.action.id; say(res.reply, aid && aid !== "none" ? (ACL.has(aid) ? "a:" + aid : "go") : undefined); }
   if (res.action) await goTo(res.action);
   busy = false;
 }
