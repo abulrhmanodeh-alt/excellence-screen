@@ -1,6 +1,6 @@
 // مسابقة التميز — الإعدادات والدوال المشتركة
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, onSnapshot, setDoc, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, addDoc, getDocs, getDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { DATA } from "./data.js";
 export { DATA };
 
@@ -18,6 +18,9 @@ export const db = getFirestore(app);
 export const MIN_POINTS = 200;
 export const PTS_MIN = 10, PTS_MAX = 50;
 export const CLASSES = DATA.cls["926956524"];
+// قائمة الطلاب للعام الحالي (تُحدَّث من «عام دراسي جديد») + بداية العام (النقاط قبلها أرشيف)
+export let YEAR_START = 0, YEAR = 1;
+try { const rs = await getDoc(doc(db, "config", "roster")); if (rs.exists()) { const r = rs.data(); YEAR_START = r.start || 0; YEAR = r.year || 1; if (r.s) CLASSES.forEach((c, i) => { if (Array.isArray(r.s[i]) && DATA.stu[i]) DATA.stu[i][1] = r.s[i]; }); } } catch (e) { }
 export const FORM_OBSERVERS = DATA.observers.filter(o => !/^خيار/.test(o));
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScSZG50DEYZOg3-KSyjtKc04sCt2ma1MxThM00XBAnmd2FyGA/formResponse";
 const SHEET_ID = "1iJZt54wEaqsh4Jfo-LlZFF-80WHMIAvqQ_5EznnHKig", SHEET_NAME = "ردود النموذج 1";
@@ -33,7 +36,7 @@ export const store = { get: k => { try { return localStorage.getItem(k) || ""; }
 export function totals(records) {
   const m = new Map();
   for (const r of records) {
-    if (r.deleted) continue;
+    if (r.deleted || (r.ts || 0) < YEAR_START) continue;
     const k = r.cls + "|" + r.name;
     const o = m.get(k) || { name: r.name, cls: r.cls, short: shortClass(r.cls), points: 0, count: 0, last: 0 };
     o.points += Number(r.points) || 0; o.count++; o.last = Math.max(o.last, r.ts || 0);

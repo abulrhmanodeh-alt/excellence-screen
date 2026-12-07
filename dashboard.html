@@ -75,6 +75,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
     <button class="nav" data-v="observers">👥 الرصّاد</button>
     <button class="nav" data-v="teachers">🧑‍🏫 المعلمون</button>
     <button class="nav" data-v="question">❓ سؤال الأسبوع</button>
+    <button class="nav" data-v="newyear">🎓 نهاية العام</button>
     <button class="nav" data-v="logs">🕓 سجل العمليات</button>
     <div class="foot"><a href="./" target="_blank">شاشة العرض ↗</a><a href="rasd.html" target="_blank">موقع الرصد ↗</a><span id="me"></span><button class="btn ghost sm" id="logout">تسجيل الخروج</button></div>
   </aside>
@@ -145,6 +146,17 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
       <div class="card" style="margin-top:16px"><span class="label">شكل الشريحة (٦٤ قالب)</span><div id="qGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:52vh;overflow:auto"></div></div>
     </section>
 
+    <section class="view" id="v-newyear">
+      <div class="card" style="display:grid;gap:14px">
+        <h3 style="font-size:20px">🎓 عام دراسي جديد</h3>
+        <p class="muted" style="font-size:14.5px;line-height:1.8">عند التنفيذ: <b style="color:var(--chalk)">طلاب ثالث متوسط يتخرجون</b>، وطلاب ثاني ← ثالث، وطلاب أول ← ثاني (بنفس الشعبة)، وطلاب أول متوسط الجدد يُؤخذون من ملفات الإكسل. نقاط الجميع تبدأ من صفر، والرصد القديم يبقى محفوظاً كأرشيف ولا يُحذف.</p>
+        <div><label class="label" for="nyFiles">١) ارفع ملفات الإكسل لطلاب أول متوسط الجدد (حتى ٣ ملفات)</label><input type="file" id="nyFiles" accept=".xlsx,.xls,.csv" multiple><span class="muted" id="nyN" style="font-size:13px"></span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn ghost" id="nyAn" type="button">٢) خلّ فهد يحلل الجداول</button><span class="muted" id="nySt" role="status"></span></div>
+        <div id="nyPrev"></div>
+        <button class="btn danger" id="nyGo" type="button" disabled>٣) عام دراسي جديد</button>
+      </div>
+    </section>
+
     <section class="view" id="v-logs"><div class="card" style="padding:0"><div class="scroll"><table class="tbl"><thead><tr><th>الوقت</th><th>العملية</th><th>بواسطة</th><th>التفاصيل</th></tr></thead><tbody id="logBody"></tbody></table></div></div></section>
   </div>
 </div>
@@ -159,10 +171,15 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
   <div class="acts"><button class="btn ghost" value="cancel" formnovalidate>إلغاء</button><button class="btn" id="eSave" value="save">حفظ</button></div>
 </form></dialog>
 <dialog id="confirm"><form method="dialog"><h3 id="cTitle">تأكيد</h3><p id="cText" class="muted"></p><div class="acts"><button class="btn ghost" value="no">إلغاء</button><button class="btn danger" value="yes">تأكيد</button></div></form></dialog>
+<dialog id="nyDlg"><form method="dialog" style="display:grid;gap:12px"><h3>تأكيد بدء عام دراسي جديد</h3><p class="muted" style="font-size:14px">هذه العملية تنقل الطلاب وتبدأ النقاط من صفر. للتأكيد اكتب بيانات حساب المدير.</p>
+  <div><label class="label" for="nyU">اسم المستخدم</label><input id="nyU" autocomplete="username"></div>
+  <div><label class="label" for="nyP">كلمة المرور</label><input id="nyP" type="password" autocomplete="current-password"></div>
+  <p id="nyErr" style="color:#ffb3a8;font-size:14px" role="alert"></p>
+  <div class="acts"><button class="btn ghost" type="button" id="nyCancel">إلغاء</button><button class="btn danger" id="nyOk">تأكيد وتنفيذ</button></div></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-import { app, db, $, esc, DATA, CLASSES, MIN_POINTS, shortClass, fmtTime, today, totals, listenRecords, listenObservers, listenTeachers, addLog, syncSheet, recentLogs } from "./app.js?v=3";
+import { app, db, $, esc, DATA, CLASSES, MIN_POINTS, shortClass, fmtTime, today, totals, listenRecords, listenObservers, listenTeachers, addLog, syncSheet, recentLogs } from "./app.js?v=4";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc, writeBatch, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const auth = getAuth(app);
@@ -190,7 +207,7 @@ onAuthStateChanged(auth,async u=>{
   $("auth").style.display="none"; $("app").style.display="grid"; $("me").textContent=u.email.replace("@excellence-school.app",""); if(!started){started=true;start(u.email.replace("@excellence-school.app",""));} });
 
 // ---- التنقل ----
-const titles={overview:"نظرة عامة",rasd:"الرصد",records:"السجلات",students:"الطلاب",observers:"الرصّاد",teachers:"المعلمون",question:"سؤال الأسبوع",logs:"سجل العمليات"};
+const titles={overview:"نظرة عامة",rasd:"الرصد",records:"السجلات",students:"الطلاب",observers:"الرصّاد",teachers:"المعلمون",question:"سؤال الأسبوع",newyear:"نهاية العام",logs:"سجل العمليات"};
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v)); $("vTitle").textContent=titles[b.dataset.v]; $("side").classList.remove("open"); if(b.dataset.v==="logs")loadLogs(); });
 $("menu").onclick=()=>$("side").classList.toggle("open");
@@ -283,7 +300,7 @@ $("syncBtn").onclick=()=>sync(true);
 setInterval(()=>sync(false),120000);
 
 // ---- سؤال الأسبوع ----
-import("./qtpl.js?v=4").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey, listenTent, setTent }) => {
+import("./qtpl.js?v=5").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey, listenTent, setTent }) => {
   let tentOn = false; listenTent(on => { tentOn = on; $("tentBtn").textContent = on ? "إيقاف عرض الخيمة" : "تفعيل عرض الخيمة"; $("tentBtn").className = on ? "btn danger" : "btn"; $("tentSt").textContent = on ? "مفعّل — شاشة العرض تعرض الطلاب فوق 400 نقطة" : "غير مفعّل"; });
   $("tentBtn").onclick = async () => { $("tentBtn").disabled = true; try { await setTent(!tentOn); addLog("question", "الإدارة", (tentOn ? "إيقاف" : "تفعيل") + " عرض الفائزين في الخيمة"); } catch (e) { toast("تعذّر الحفظ", 1); } $("tentBtn").disabled = false; };
   let qTpl = 0, qKey = weekKey(), qCur = null, dirty = false;
@@ -297,6 +314,82 @@ import("./qtpl.js?v=4").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey,
   $("qSave").onclick = async () => { const text = $("qT").value.trim(); if (!text) return toast("اكتب السؤال", 1); if (!$("qA").value.trim()) return toast("اكتب الإجابة", 1);
     $("qSave").disabled = true; try { await saveWeek(qKey, { text, tpl: qTpl, by: $("qB").value.trim(), ans: $("qA").value.trim() }); dirty = false; toast("تم حفظ سؤال الأسبوع"); addLog("question", "الإدارة", (qCur ? "تعديل" : "نشر") + " سؤال الأسبوع: " + text.slice(0, 300)); } catch (e) { toast("تعذّر الحفظ", 1); } $("qSave").disabled = false; };
 });
+
+// ---- نهاية العام: عام دراسي جديد ----
+(() => {
+  let parsed = null; // {0:[...],1:[...],2:[...]} طلاب أول متوسط الجدد حسب الشعبة
+  const SEC = ["أ", "ب", "جـ"];
+  const normSec = s => { s = String(s || "").trim().replace(/[ًٌٍَُِّْـ]/g, ""); if (/^(أ|ا|1|١|a)$/i.test(s)) return 0; if (/^(ب|2|٢|b)$/i.test(s)) return 1; if (/^(ج|3|٣|c)$/i.test(s)) return 2; return -1; };
+  const show = () => {
+    if (!parsed) { $("nyPrev").innerHTML = ""; $("nyGo").disabled = true; return; }
+    const tot = parsed.reduce((a, l) => a + l.length, 0);
+    $("nyPrev").innerHTML = `<p style="margin-bottom:10px">فهد استخرج <b class="num">${tot}</b> طالب لأول متوسط:</p><div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">` +
+      parsed.map((l, i) => `<div class="card" style="padding:12px"><b>${esc(CLASSES[i])}</b> <span class="muted num">(${l.length})</span><ol style="margin:8px 18px 0;font-size:14px;max-height:220px;overflow:auto">${l.map(n => `<li>${esc(n)}</li>`).join("")}</ol></div>`).join("") + `</div>`;
+    $("nyGo").disabled = !tot;
+  };
+  let aiP = null;
+  const ai = () => aiP || (aiP = (async () => {
+    const V = "12.0.0", CFG = app.options;
+    const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const C = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);
+    const AI = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
+    const a = A.initializeApp(CFG, "fahd-ny");
+    C.initializeAppCheck(a, { provider: new C.ReCaptchaEnterpriseProvider("6LcUEkAuAAAAAAovFWuTBmMmjXc4OnwoZhArDZvP"), isTokenAutoRefreshEnabled: true });
+    return AI.getGenerativeModel(AI.getAI(a, { backend: new AI.GoogleAIBackend() }), {
+      model: "gemini-3.5-flash-lite",
+      systemInstruction: `أنت "فهد". ستصلك جداول (CSV) من ملفات إكسل مدرسية. استخرج منها فقط طلاب الصف الأول المتوسط: اسم الطالب كاملاً كما هو مكتوب، وشعبته.
+الشعبة يجب أن تكون واحدة من: "أ" أو "ب" أو "جـ" (حوّل 1→أ، 2→ب، 3→جـ، ج→جـ). تجاهل أي عمود آخر (هوية، جوال، أرقام...) وتجاهل طلاب الصفوف الأخرى إن وجدوا، ولا تخترع أسماء.
+أعد JSON فقط: {"students":[{"name":"...","section":"أ"}]}`,
+      generationConfig: { responseMimeType: "application/json", temperature: 0 },
+    });
+  })());
+  $("nyFiles").onchange = () => { $("nyN").textContent = $("nyFiles").files.length ? `${$("nyFiles").files.length} ملف` : ""; parsed = null; show(); };
+  $("nyAn").onclick = async () => {
+    const fs = [...$("nyFiles").files]; if (!fs.length) return toast("اختر ملفات الإكسل أولاً", 1);
+    $("nyAn").disabled = true; $("nySt").textContent = "فهد يقرأ الملفات…";
+    try {
+      const X = await import("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs");
+      const chunks = [];
+      for (const f of fs) { const wb = X.read(await f.arrayBuffer()); for (const n of wb.SheetNames) { const csv = X.utils.sheet_to_csv(wb.Sheets[n], { blankrows: false }); if (csv.trim()) chunks.push(`### ملف: ${f.name} — ورقة: ${n}\n${csv}`); } }
+      const parts = []; let cur = "";
+      for (const c of chunks.join("\n\n").split("\n")) { if ((cur + c).length > 24000) { parts.push(cur); cur = ""; } cur += c + "\n"; }
+      if (cur.trim()) parts.push(cur);
+      const m = await ai(); const out = [[], [], []], seen = new Set(); let bad = 0;
+      for (let i = 0; i < parts.length; i++) {
+        $("nySt").textContent = `فهد يحلل الجداول… (${i + 1}/${parts.length})`;
+        const r = await m.generateContent(parts[i]);
+        const j = JSON.parse(r.response.text().replace(/^```json|```$/g, ""));
+        for (const s of j.students || []) { const n = String(s.name || "").replace(/\s+/g, " ").trim(), k = normSec(s.section); if (!n) continue; if (k < 0) { bad++; continue; } if (seen.has(n)) continue; seen.add(n); out[k].push(n); }
+      }
+      out.forEach(l => l.sort((a, b) => a.localeCompare(b, "ar")));
+      parsed = out; $("nySt").textContent = bad ? `تم التحليل — ${bad} طالب بدون شعبة واضحة تم تجاهلهم.` : "تم التحليل ✅ راجع الأسماء تحت.";
+    } catch (e) { console.error(e); parsed = null; $("nySt").textContent = "تعذّر التحليل: " + (e.message || e); }
+    $("nyAn").disabled = false; show();
+  };
+  $("nyGo").onclick = () => { if (!parsed) return; $("nyU").value = ""; $("nyP").value = ""; $("nyErr").textContent = ""; $("nyDlg").showModal(); };
+  $("nyCancel").onclick = () => $("nyDlg").close();
+  $("nyOk").onclick = async e => {
+    e.preventDefault();
+    let u = $("nyU").value.trim(); const p = $("nyP").value; if (!u || !p) { $("nyErr").textContent = "اكتب اسم المستخدم وكلمة المرور"; return; }
+    if (!u.includes("@")) u += "@excellence-school.app";
+    $("nyOk").disabled = true; $("nyErr").textContent = "جارٍ التحقق…";
+    try {
+      const auth = getAuth(app); const before = auth.currentUser && auth.currentUser.uid;
+      const c = await signInWithEmailAndPassword(auth, u, p);
+      if (!(await getDoc(doc(db, "admins", c.user.uid))).exists()) throw new Error("هذا الحساب ليس مديراً");
+      if (before && before !== c.user.uid) throw new Error("الحساب لا يطابق الحساب الحالي");
+      const old = CLASSES.map((_, i) => [...DATA.stu[i][1]]);
+      const nw = [parsed[0], parsed[1], parsed[2], old[0], old[1], old[2], old[3], old[4], old[5]];
+      const prevYear = (await getDoc(doc(db, "config", "roster"))).data()?.year || 1;
+      const s = {}; nw.forEach((l, i) => s[i] = l);
+      await setDoc(doc(db, "config", "roster"), { s, start: Date.now(), year: prevYear + 1, ts: Date.now(), by: u.split("@")[0] });
+      await addLog("newyear", u.split("@")[0], `عام دراسي جديد: ترفيع الطلاب + ${nw.slice(0, 3).reduce((a, l) => a + l.length, 0)} طالب أول متوسط، وبدء النقاط من صفر`);
+      $("nyErr").textContent = ""; $("nyDlg").close(); toast("تم بدء العام الدراسي الجديد ✅"); setTimeout(() => location.reload(), 1500);
+    } catch (er) { $("nyErr").textContent = /auth\//.test(er.code || "") ? "اسم المستخدم أو كلمة المرور غير صحيحة" : (er.message || "تعذّر التنفيذ"); }
+    $("nyOk").disabled = false;
+  };
+  show();
+})();
 </script>
 <script src="fx.js?v=2" defer></script>
 <script type="module" src="fahd.js?v=8"></script>

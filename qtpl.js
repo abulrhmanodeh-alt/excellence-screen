@@ -1,5 +1,5 @@
 // سؤال الأسبوع — 64 قالب + أسبوع يبدأ من الجمعة (توقيت الرياض)
-import { db, esc } from "./app.js?v=3";
+import { db, esc } from "./app.js?v=4";
 import { doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const PAL = [

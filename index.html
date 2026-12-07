@@ -71,8 +71,8 @@ body.fs #show{display:none}
 <footer><button class="btn ghost sm" id="prev">السابق</button><span id="pageInfo" class="num"></span><div class="dots" id="dots" aria-hidden="true"></div><button class="btn ghost sm" id="next">التالي</button></footer>
 <div class="banner" id="banner" role="status" aria-live="polite"></div>
 <script type="module">
-import { $, esc, totals, listenRecords, syncSheet, MIN_POINTS } from "./app.js?v=3";
-import { slide, listenWeek, weekSlide, listenTent } from "./qtpl.js?v=4";
+import { $, esc, totals, listenRecords, syncSheet, MIN_POINTS } from "./app.js?v=4";
+import { slide, listenWeek, weekSlide, listenTent } from "./qtpl.js?v=5";
 let QH = slide("لم يتم وضع سؤال الأسبوع بعد", 0, "", "empty");
 let LQ = null, TENT = false;
 listenWeek(q => { LQ = q; QH = weekSlide(q); if (typeof page !== "undefined" && page === cardPages()) render(); }, () => {});

@@ -37,8 +37,8 @@ textarea:focus{border-color:var(--mint);outline:none}
 <main id="m"><div class="card"><span class="skel" style="display:block;height:60px"></span></div></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { $, addLog } from "./app.js?v=3";
-import { TEMPLATES, slide, listenWeek, createWeek, weekKey } from "./qtpl.js?v=4";
+import { $, addLog } from "./app.js?v=4";
+import { TEMPLATES, slide, listenWeek, createWeek, weekKey } from "./qtpl.js?v=5";
 let tpl = 0, text = "", ans = "", by = "", existing = null, loaded = false;
 let tt; function toast(t,bad){const e=$("toast");e.textContent=t;e.className="toast show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",4000);}
 const SAMPLE = "اكتب سؤالك هنا…";
