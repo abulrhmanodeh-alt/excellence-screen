@@ -41,9 +41,9 @@ const CSS = `
 `;
 if (!document.getElementById("qtpl-css")) { const s = document.createElement("style"); s.id = "qtpl-css"; s.textContent = CSS; document.head.append(s); }
 
-export function slide(text, tpl, sub = "", extra = "") {
+export function slide(text, tpl, sub = "", extra = "", label = "سؤال الأسبوع") {
   const t = TEMPLATES[(tpl | 0) % 64] || TEMPLATES[0];
-  return `<div class="qw"><div class="qs l${t.l} ${extra}" style="--bg:${t.bg};--fg:${t.fg};--ac:${t.ac}"><div class="qk">سؤال الأسبوع</div><div class="qt">${esc(text)}</div>${sub ? `<div class="qd">${esc(sub)}</div>` : ""}</div></div>`;
+  return `<div class="qw"><div class="qs l${t.l} ${extra}" style="--bg:${t.bg};--fg:${t.fg};--ac:${t.ac}"><div class="qk">${esc(label)}</div><div class="qt">${esc(text)}</div>${sub ? `<div class="qd">${esc(sub)}</div>` : ""}</div></div>`;
 }
 
 // الأسبوع يبدأ يوم الجمعة بتوقيت الرياض
@@ -64,9 +64,15 @@ export function listenWeek(cb, onErr) {
   sub();
   setInterval(() => { const k = weekKey(); if (k !== key) { key = k; sub(); } }, 60000);
 }
-export async function createWeek({ text, tpl, by }) {
-  await setDoc(doc(db, "weekly", weekKey()), { text: String(text).trim(), tpl: tpl | 0, by: String(by || "").slice(0, 90), ts: Date.now() });
+const pack = ({ text, tpl, by, ans }) => ({ text: String(text).trim(), ans: String(ans || "").trim(), tpl: tpl | 0, by: String(by || "").slice(0, 90), ts: Date.now() });
+export async function createWeek(q) { await setDoc(doc(db, "weekly", weekKey()), pack(q)); }
+export async function saveWeek(key, q) { await setDoc(doc(db, "weekly", key), pack(q)); }
+// يوم الخميس (توقيت الرياض) تُعرض الإجابة بدل السؤال
+export const isAnswerDay = (ms = Date.now()) => new Date(ms + 3 * 3600e3).getUTCDay() === 4;
+export function weekSlide(q, cls = "") {
+  if (!q) return slide("لم يتم وضع سؤال الأسبوع بعد", 0, "", "empty " + cls);
+  if (isAnswerDay() && q.ans) return slide("إجابة السؤال: " + q.ans, q.tpl, q.text, cls, "إجابة سؤال الأسبوع");
+  return slide(q.text, q.tpl, q.by || "", cls);
 }
-export async function saveWeek(key, { text, tpl, by }) {
-  await setDoc(doc(db, "weekly", key), { text: String(text).trim(), tpl: tpl | 0, by: String(by || "").slice(0, 90), ts: Date.now() });
-}
+export function listenTent(cb) { return onSnapshot(doc(db, "config", "tent"), s => cb(!!(s.exists() && s.data().on)), () => cb(false)); }
+export async function setTent(on) { await setDoc(doc(db, "config", "tent"), { on: !!on, ts: Date.now() }); }

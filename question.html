@@ -37,52 +37,48 @@ textarea:focus{border-color:var(--mint);outline:none}
 <main id="m"><div class="card"><span class="skel" style="display:block;height:60px"></span></div></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { $, store, addLog } from "./app.js?v=3";
-import { TEMPLATES, slide, listenWeek, createWeek, nextFriday, arDate, weekKey } from "./qtpl.js?v=3";
-let tpl = 0, text = "", by = "", confirm = false, existing;
+import { $, addLog } from "./app.js?v=3";
+import { TEMPLATES, slide, listenWeek, createWeek, weekKey } from "./qtpl.js?v=4";
+let tpl = 0, text = "", ans = "", by = "", existing = null, loaded = false;
 let tt; function toast(t,bad){const e=$("toast");e.textContent=t;e.className="toast show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",4000);}
 const SAMPLE = "اكتب سؤالك هنا…";
-function locked(q){
-  $("m").innerHTML = `<div class="card lock">
-    <div class="big">${slide(q.text, q.tpl, q.by || "")}</div>
-    <h2 style="font-size:20px">تم وضع سؤال هذا الأسبوع ✅</h2>
-    <p class="muted">يمكن وضع سؤال جديد يوم <b style="color:var(--chalk)">${arDate(nextFriday())}</b>.<br>لتعديل السؤال الحالي: من لوحة التحكم ← سؤال الأسبوع.</p>
-    <a class="btn ghost" href="rasd.html">رجوع</a></div>`;
-}
 function form(){
   $("m").innerHTML = `
   <div class="row2">
     <section class="card" style="display:grid;gap:12px">
-      <div><label class="label" for="qText">السؤال</label><textarea id="qText" maxlength="400" placeholder="مثال: ما أكبر كوكب في المجموعة الشمسية؟"></textarea><div class="cnt"><span id="qn">0</span> / 400</div></div>
+      <p class="muted" id="qState" style="font-size:14px"></p>
+      <div><label class="label" for="qText">السؤال *</label><textarea id="qText" maxlength="400" placeholder="مثال: ما أكبر كوكب في المجموعة الشمسية؟"></textarea><div class="cnt"><span id="qn">0</span> / 400</div></div>
+      <div><label class="label" for="qAns">الإجابة * (تظهر تلقائياً يوم الخميس بدل السؤال)</label><input id="qAns" maxlength="300" placeholder="مثال: كوكب المشتري"></div>
       <div><label class="label" for="qBy">ملاحظة (اختياري)</label><input id="qBy" maxlength="90" placeholder="اكتب ملاحظة إذا أردت"></div>
-      <p class="muted" style="font-size:14px">⚠️ بعد الإرسال لا يمكن وضع سؤال جديد إلا يوم الجمعة. التعديل يكون من لوحة التحكم فقط.</p>
       <button class="btn go" id="qSend">نشر السؤال على شاشة العرض</button>
     </section>
     <section class="card"><span class="label">المعاينة — <span id="tName"></span></span><div class="big" id="prev"></div></section>
   </div>
   <section class="card"><span class="label">اختر شكل الشريحة (٦٤ قالب)</span><div class="grid" id="grid" role="group" aria-label="القوالب"></div></section>`;
-  $("qBy").value = by;
   $("grid").innerHTML = TEMPLATES.map(t => `<button type="button" class="tp" data-t="${t.id}" aria-pressed="${t.id===tpl}" aria-label="قالب ${t.name}"><div class="mini">${slide("سؤال الأسبوع", t.id, "", "small")}</div>${t.name}</button>`).join("");
-  $("grid").onclick = e => { const b = e.target.closest(".tp"); if(!b) return; tpl = +b.dataset.t; [...$("grid").children].forEach(x => x.setAttribute("aria-pressed", x === b)); confirm=false; upd(); };
-  $("qText").oninput = () => { text = $("qText").value; $("qn").textContent = text.length; confirm=false; upd(); };
+  $("grid").onclick = e => { const b = e.target.closest(".tp"); if(!b) return; tpl = +b.dataset.t; [...$("grid").children].forEach(x => x.setAttribute("aria-pressed", x === b)); upd(); };
+  $("qText").oninput = () => { text = $("qText").value; $("qn").textContent = text.length; upd(); };
+  $("qAns").oninput = () => { ans = $("qAns").value; };
   $("qBy").oninput = () => { by = $("qBy").value; upd(); };
   $("qSend").onclick = send;
-  upd();
 }
+function fill(){ $("qText").value = text; $("qAns").value = ans; $("qBy").value = by; $("qn").textContent = text.length; [...$("grid").children].forEach(x => x.setAttribute("aria-pressed", +x.dataset.t === tpl)); upd(); }
 function upd(){
   $("prev").innerHTML = slide(text.trim() || SAMPLE, tpl, by.trim());
   $("tName").textContent = TEMPLATES[tpl].name;
-  $("qSend").textContent = confirm ? "تأكيد النشر (لا يمكن التغيير حتى الجمعة)" : "نشر السؤال على شاشة العرض";
+  $("qSend").textContent = existing ? "حفظ التعديل" : "نشر السؤال على شاشة العرض";
+  $("qState").textContent = existing ? "✅ تم وضع سؤال هذا الأسبوع — تقدر تعدّله هنا." : "لم يُوضع سؤال لهذا الأسبوع بعد.";
 }
 async function send(){
   if(!text.trim()) return toast("اكتب السؤال أولاً", 1);
-  if(!confirm){ confirm = true; upd(); return; }
-  $("qSend").disabled = true;
-  try { await createWeek({ text, tpl, by: by.trim() }); addLog("question", by.trim() || "—", "سؤال الأسبوع: " + text.trim().slice(0,300)); toast("تم نشر سؤال الأسبوع ✅"); }
-  catch(e){ toast("تعذّر النشر — ربما تم وضع سؤال هذا الأسبوع مسبقاً", 1); $("qSend").disabled = false; confirm=false; upd(); }
+  if(!ans.trim()) return toast("اكتب الإجابة — هي إلزامية", 1);
+  $("qSend").disabled = true; const was = !!existing;
+  try { await createWeek({ text, ans, tpl, by: by.trim() }); addLog("question", by.trim() || "—", (was ? "تعديل" : "نشر") + " سؤال الأسبوع: " + text.trim().slice(0,250)); toast(was ? "تم حفظ التعديل ✅" : "تم نشر سؤال الأسبوع ✅"); }
+  catch(e){ toast("تعذّر الحفظ، حاول مرة ثانية", 1); }
+  $("qSend").disabled = false;
 }
-let shown = null;
-listenWeek(q => { existing = q; const st = q ? "lock" : "form"; if (st === shown && st === "form") return; shown = st; q ? locked(q) : form(); },
+form();
+listenWeek(q => { existing = q; if (!loaded && q) { text = q.text || ""; ans = q.ans || ""; by = q.by || ""; tpl = q.tpl | 0; } loaded = true; fill(); },
   () => { $("m").innerHTML = `<div class="card">تعذّر الاتصال، حدّث الصفحة.</div>`; });
 </script>
 </body>

@@ -83,6 +83,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
       <div class="sp"><span class="muted" id="syncInfo" role="status"></span><button class="btn ghost sm" id="syncBtn">🔄 مزامنة مع الشيت</button></div></div>
 
     <section class="view on" id="v-overview">
+      <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><span class="label" style="margin:0">🏕️ عرض الفائزين في الخيمة (فوق 400 نقطة)</span><div class="muted" id="tentSt" style="font-size:14px;margin-top:4px">…</div></div><button class="btn" id="tentBtn" type="button">تفعيل عرض الخيمة</button></div>
       <div class="stats">
         <div class="card stat"><div class="k">إجمالي الرصد</div><div class="v num" id="sRec">—</div></div>
         <div class="card stat"><div class="k">إجمالي النقاط</div><div class="v num" id="sPts">—</div></div>
@@ -134,9 +135,10 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
         <div class="card" style="display:grid;gap:12px">
           <span class="label">سؤال هذا الأسبوع (<span id="qwk" class="num"></span>) — <span id="qst"></span></span>
           <div><label class="label" for="qT">السؤال</label><textarea id="qT" maxlength="400" style="font:inherit;font-size:16px;width:100%;min-height:110px;padding:11px 13px;border-radius:10px;border:1px solid var(--edge-2);background:#081418;color:var(--chalk)"></textarea></div>
+          <div><label class="label" for="qA">الإجابة * (تظهر تلقائياً يوم الخميس)</label><input id="qA" maxlength="300"></div>
           <div><label class="label" for="qB">ملاحظة (اختياري)</label><input id="qB" maxlength="90"></div>
           <button class="btn" id="qSave">حفظ التعديل</button>
-          <p class="muted" style="font-size:13.5px">الراصدون يقدرون يضعون سؤالاً واحداً كل أسبوع (الأسبوع يبدأ الجمعة). التعديل بعد النشر من هنا فقط.</p>
+          <p class="muted" style="font-size:13.5px">الأسبوع يبدأ الجمعة. يوم الخميس تظهر الإجابة تلقائياً على شاشة العرض بدل السؤال.</p>
         </div>
         <div class="card"><span class="label">المعاينة — <span id="qTn"></span></span><div id="qPrev" style="aspect-ratio:16/10"></div></div>
       </div>
@@ -281,17 +283,19 @@ $("syncBtn").onclick=()=>sync(true);
 setInterval(()=>sync(false),120000);
 
 // ---- سؤال الأسبوع ----
-import("./qtpl.js?v=3").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey }) => {
+import("./qtpl.js?v=4").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey, listenTent, setTent }) => {
+  let tentOn = false; listenTent(on => { tentOn = on; $("tentBtn").textContent = on ? "إيقاف عرض الخيمة" : "تفعيل عرض الخيمة"; $("tentBtn").className = on ? "btn danger" : "btn"; $("tentSt").textContent = on ? "مفعّل — شاشة العرض تعرض الطلاب فوق 400 نقطة" : "غير مفعّل"; });
+  $("tentBtn").onclick = async () => { $("tentBtn").disabled = true; try { await setTent(!tentOn); addLog("question", "الإدارة", (tentOn ? "إيقاف" : "تفعيل") + " عرض الفائزين في الخيمة"); } catch (e) { toast("تعذّر الحفظ", 1); } $("tentBtn").disabled = false; };
   let qTpl = 0, qKey = weekKey(), qCur = null, dirty = false;
   const qUpd = () => { $("qPrev").innerHTML = slide($("qT").value.trim() || "اكتب السؤال…", qTpl, $("qB").value.trim()); $("qTn").textContent = TEMPLATES[qTpl].name; [...$("qGrid").children].forEach(x => x.setAttribute("aria-pressed", +x.dataset.t === qTpl)); };
   $("qGrid").innerHTML = TEMPLATES.map(t => `<button type="button" data-t="${t.id}" aria-label="قالب ${t.name}" style="display:flex;flex-direction:column;gap:5px;padding:5px;border-radius:12px;border:2px solid transparent;background:#0b1c21;font-size:12px;color:var(--chalk-2)"><div style="aspect-ratio:16/10;pointer-events:none;overflow:hidden;min-width:0">${slide("سؤال الأسبوع", t.id, "", "small")}</div>${t.name}</button>`).join("");
   const st = document.createElement("style"); st.textContent = '#qGrid button[aria-pressed="true"]{border-color:var(--mint)!important;color:var(--chalk)!important;font-weight:800}'; document.head.append(st);
   $("qGrid").onclick = e => { const b = e.target.closest("button"); if (!b) return; qTpl = +b.dataset.t; dirty = true; qUpd(); };
-  $("qT").oninput = $("qB").oninput = () => { dirty = true; qUpd(); };
+  $("qA").oninput = $("qT").oninput = $("qB").oninput = () => { dirty = true; qUpd(); };
   listenWeek((q, k) => { qKey = k; qCur = q; $("qwk").textContent = k; $("qst").textContent = q ? "منشور" : "لم يُوضع بعد"; $("qSave").textContent = q ? "حفظ التعديل" : "نشر السؤال";
-    if (!dirty) { $("qT").value = q ? q.text : ""; $("qB").value = q ? q.by || "" : ""; qTpl = q ? q.tpl | 0 : 0; } qUpd(); });
-  $("qSave").onclick = async () => { const text = $("qT").value.trim(); if (!text) return toast("اكتب السؤال", 1);
-    $("qSave").disabled = true; try { await saveWeek(qKey, { text, tpl: qTpl, by: $("qB").value.trim() }); dirty = false; toast("تم حفظ سؤال الأسبوع"); addLog("question", "الإدارة", (qCur ? "تعديل" : "نشر") + " سؤال الأسبوع: " + text.slice(0, 300)); } catch (e) { toast("تعذّر الحفظ", 1); } $("qSave").disabled = false; };
+    if (!dirty) { $("qT").value = q ? q.text : ""; $("qB").value = q ? q.by || "" : ""; $("qA").value = q ? q.ans || "" : ""; qTpl = q ? q.tpl | 0 : 0; } qUpd(); });
+  $("qSave").onclick = async () => { const text = $("qT").value.trim(); if (!text) return toast("اكتب السؤال", 1); if (!$("qA").value.trim()) return toast("اكتب الإجابة", 1);
+    $("qSave").disabled = true; try { await saveWeek(qKey, { text, tpl: qTpl, by: $("qB").value.trim(), ans: $("qA").value.trim() }); dirty = false; toast("تم حفظ سؤال الأسبوع"); addLog("question", "الإدارة", (qCur ? "تعديل" : "نشر") + " سؤال الأسبوع: " + text.slice(0, 300)); } catch (e) { toast("تعذّر الحفظ", 1); } $("qSave").disabled = false; };
 });
 </script>
 <script src="fx.js?v=2" defer></script>

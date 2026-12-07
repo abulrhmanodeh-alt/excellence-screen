@@ -23,6 +23,9 @@ header .logo{height:clamp(48px,8vh,96px)}
 main{flex:1;display:grid;grid-template-rows:1fr;gap:1.6vh;padding:1.8vh 3vw;min-height:0}
 .qfull{grid-column:1/-1;grid-row:1/-1;display:flex;min-height:0;opacity:0;animation:in .45s var(--ease-out) forwards}
 .qfull .qw{flex:1}
+body.tent main{grid-template-rows:auto 1fr}
+.tentTitle{text-align:center;font-size:clamp(26px,3.6vw,64px);font-weight:800;background:linear-gradient(100deg,#f6d77d,#e9b949,#fff1c2,#e9b949);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tShine 4s ease-in-out infinite}
+@keyframes tShine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
 .qfull .qs .qk{font-size:3cqw}
 .qfull .qs .qt{font-size:clamp(18px,5.2cqw,96px)}
 .qfull .qs .qd{font-size:2.4cqw}
@@ -62,26 +65,30 @@ body.fs #show{display:none}
   <div class="hdr-side"><span class="live" id="live" role="status"><i aria-hidden="true"></i><span id="liveTxt">جارٍ الاتصال</span></span><button class="btn" id="show">عرض</button></div>
 </header>
 <main>
+  <h2 id="tentTitle" class="tentTitle" hidden>🏕️ الفائزين في الخيمة</h2>
   <section class="list" id="list" aria-label="بقية الترتيب"></section>
 </main>
 <footer><button class="btn ghost sm" id="prev">السابق</button><span id="pageInfo" class="num"></span><div class="dots" id="dots" aria-hidden="true"></div><button class="btn ghost sm" id="next">التالي</button></footer>
 <div class="banner" id="banner" role="status" aria-live="polite"></div>
 <script type="module">
 import { $, esc, totals, listenRecords, syncSheet, MIN_POINTS } from "./app.js?v=3";
-import { slide, listenWeek } from "./qtpl.js?v=3";
+import { slide, listenWeek, weekSlide, listenTent } from "./qtpl.js?v=4";
 let QH = slide("لم يتم وضع سؤال الأسبوع بعد", 0, "", "empty");
-listenWeek(q => { QH = q ? slide(q.text, q.tpl, q.by || "") : slide("لم يتم وضع سؤال الأسبوع بعد", 0, "", "empty"); if (typeof page !== "undefined" && page === cardPages()) render(); }, () => {});
+let LQ = null, TENT = false;
+listenWeek(q => { LQ = q; QH = weekSlide(q); if (typeof page !== "undefined" && page === cardPages()) render(); }, () => {});
+setInterval(() => { const h = weekSlide(LQ); if (h !== QH) { QH = h; if (page === cardPages()) render(); } }, 60000);
+listenTent(on => { TENT = on; document.body.classList.toggle("tent", on); $("tentTitle").hidden = !on; const l = totals(records).filter(s => s.points > (TENT ? 400 : MIN_POINTS)); all = l; rest = l; page = 0; render(); auto(); });
 const PER = 10, SECS = 10;
 let all = [], rest = [], page = 0, timer = null, prev = null, records = [];
 const cardPages = () => Math.max(1, Math.ceil(rest.length / PER));
-const pages = () => cardPages() + 1;
+const pages = () => cardPages() + (TENT ? 0 : 1);
 function podium(){
   const t = all.slice(0,3), order = [1,0,2];
   $("podium").innerHTML = t.length ? order.filter(i=>t[i]).map(i=>{const s=t[i];return `<article class="pod p${i+1}"><span class="medal m${i+1}">${i+1}</span><div class="nm">${esc(s.name)}</div><div class="cl">‹${esc(s.short)}›</div><div class="pt num">${s.points}<small>نقطة</small></div></article>`}).join("") : "";
 }
 function render(hits=new Set()){
   if(page===cardPages()){ $("list").innerHTML = `<div class="qfull" aria-label="سؤال الأسبوع">${QH}</div>`; const n=pages(); $("pageInfo").textContent=`صفحة ${n} من ${n}`; $("dots").innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===page?"on":""}"></i>`).join(""); return; }
-  if(!all.length){ $("list").innerHTML = `<p class="empty">لم يتجاوز أي طالب ${MIN_POINTS} نقطة بعد</p>`; return; }
+  if(!all.length){ $("list").innerHTML = `<p class="empty">لم يتجاوز أي طالب ${TENT ? 400 : MIN_POINTS} نقطة بعد</p>`; return; }
   const st = page*PER;
   $("list").innerHTML = rest.slice(st, st+PER).map((s,i)=>{const rank=st+i+1;return `<div class="row r${rank} ${hits.has(s.cls+"|"+s.name)?"hit":""}" style="animation-delay:${i*45}ms"><span class="medal num ${rank<=3?"m"+rank:""}">${rank}</span><div class="nm">${esc(s.name)}<span>‹${esc(s.short)}›</span></div><div class="pt num">${s.points}<small>نقطة</small></div></div>`}).join("");
   const n = pages(); $("pageInfo").textContent = `صفحة ${page+1} من ${n}`;
@@ -97,7 +104,7 @@ let bt; function banner(html){ const b=$("banner"); b.innerHTML=html; b.classLis
 function setLive(ok,txt){ $("live").classList.toggle("off",!ok); $("liveTxt").textContent=txt; }
 listenRecords(recs=>{
   records = recs;
-  const list = totals(recs).filter(s=>s.points>MIN_POINTS);
+  const list = totals(recs).filter(s=>s.points>(TENT ? 400 : MIN_POINTS));
   const hits = new Set(); let best=null;
   if(prev){ for(const s of totals(recs)){ const k=s.cls+"|"+s.name, o=prev.get(k)||0; if(s.points>o){ hits.add(k); if(!best||s.points-o>best.d) best={s,d:s.points-o}; } } }
   prev = new Map(totals(recs).map(s=>[s.cls+"|"+s.name,s.points]));
