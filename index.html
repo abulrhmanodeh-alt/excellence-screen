@@ -38,13 +38,13 @@ body.tent main{grid-template-rows:auto 1fr}
 .pod .cl{color:var(--chalk-3);font-weight:700;font-size:clamp(13px,1.2vw,22px)}
 .pod .pt{font-size:clamp(26px,3.2vw,62px);font-weight:800;color:var(--c);line-height:1.1;margin-top:.2em}
 .pod .pt small{font-size:.35em;color:var(--chalk-3);margin-inline-start:.3em}
-.list{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(10,minmax(0,1fr));gap:1.1vh 1.6vw;min-height:0}
+.list{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(8,minmax(0,1fr));gap:1.1vh 1.6vw;min-height:0}
 .row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.2vw;background:var(--board-2);border:1px solid var(--edge);border-radius:14px;padding:0 1.3vw;min-height:0;opacity:0;transform:translateY(8px);animation:in .45s var(--ease-out) forwards}
-.row .medal{font-size:clamp(13px,1.2vw,22px)}
-.row .nm{font-size:clamp(16px,1.6vw,32px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .medal{font-size:clamp(16px,1.6vw,30px)}
+.row .nm{font-size:clamp(20px,2.4vw,48px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .nm span{color:var(--chalk-3);font-weight:500;font-size:.78em;margin-inline-start:.4em}
 .row.r1{border-color:var(--gold)}.row.r2{border-color:var(--silver)}.row.r3{border-color:var(--bronze)}
-.row .pt{font-size:clamp(18px,1.9vw,38px);font-weight:800;color:var(--mint)}
+.row .pt{font-size:clamp(22px,2.6vw,52px);font-weight:800;color:var(--mint)}
 .row .pt small{font-size:.45em;color:var(--chalk-3);margin-inline-start:.3em}
 @keyframes in{to{opacity:1;transform:none}}
 .hit{animation:in .45s var(--ease-out) forwards,hit 2.2s ease .2s}
@@ -78,7 +78,7 @@ let LQ = null, TENT = false;
 listenWeek(q => { LQ = q; QH = weekSlide(q); if (typeof page !== "undefined" && page === cardPages()) render(); }, () => {});
 setInterval(() => { const h = weekSlide(LQ); if (h !== QH) { QH = h; if (page === cardPages()) render(); } }, 60000);
 listenTent(on => { TENT = on; document.body.classList.toggle("tent", on); $("tentTitle").hidden = !on; const l = totals(records).filter(s => s.points > (TENT ? 400 : MIN_POINTS)); all = l; rest = l; page = 0; render(); auto(); });
-const PER = 10, SECS = 10;
+const PER = 8, SECS = 10;
 let all = [], rest = [], page = 0, timer = null, prev = null, records = [];
 const cardPages = () => Math.max(1, Math.ceil(rest.length / PER));
 const pages = () => cardPages() + (TENT ? 0 : 1);
