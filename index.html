@@ -23,6 +23,18 @@ header .logo{height:clamp(48px,8vh,96px)}
 main{flex:1;display:grid;grid-template-rows:1fr;gap:1.6vh;padding:1.8vh 3vw;min-height:0}
 .qfull{grid-column:1/-1;grid-row:1/-1;display:flex;min-height:0;opacity:0;animation:in .45s var(--ease-out) forwards}
 .qfull .qw{flex:1}
+.honw{grid-column:1/-1;grid-row:1/-1;display:flex;flex-direction:column;gap:1.2vh;min-height:0}
+.honh{text-align:center;font-size:clamp(24px,3vw,58px);font-weight:800;background:linear-gradient(100deg,#f6d77d,#e9b949,#fff1c2,#e9b949);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tShine 4s ease-in-out infinite}
+.hons{text-align:center;color:var(--chalk-2);font-weight:700;font-size:clamp(15px,1.6vw,30px)}
+.honl{flex:1;display:grid;gap:1.2vh 1.6vw;min-height:0}
+.honl.p0{grid-template-rows:repeat(5,minmax(0,1fr))}
+.honl.p1{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-flow:column}
+.honl.p0 .row .nm{font-size:clamp(22px,2.8vw,56px)}
+.honl.p1 .row .nm{font-size:clamp(16px,1.8vw,36px)}
+.row .prize{font-size:clamp(22px,2.6vw,54px);font-weight:800;color:var(--gold);white-space:nowrap}
+.honl.p1 .row .prize{font-size:clamp(18px,2vw,40px)}
+.row .prize small{font-size:.45em;color:var(--chalk-3);margin-inline-start:.3em}
+@keyframes tShine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
 body.tent main{grid-template-rows:auto 1fr}
 .tentTitle{text-align:center;font-size:clamp(26px,3.6vw,64px);font-weight:800;background:linear-gradient(100deg,#f6d77d,#e9b949,#fff1c2,#e9b949);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tShine 4s ease-in-out infinite}
 @keyframes tShine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
@@ -72,21 +84,30 @@ body.fs #show{display:none}
 <div class="banner" id="banner" role="status" aria-live="polite"></div>
 <script type="module">
 import { $, esc, totals, listenRecords, syncSheet, MIN_POINTS } from "./app.js?v=4";
-import { slide, listenWeek, weekSlide, listenTent } from "./qtpl.js?v=5";
+import { slide, listenWeek, weekSlide, listenTent, listenFlag } from "./qtpl.js?v=6";
 let QH = slide("لم يتم وضع سؤال الأسبوع بعد", 0, "", "empty");
-let LQ = null, TENT = false;
+let LQ = null, TENT = false, HONOR = false;
+const PR = [300, 250, 200, 150, 100];
+listenFlag("honor", on => { HONOR = on; document.body.classList.toggle("honor", on); $("tentTitle").hidden = on || !TENT; page = 0; render(); auto(); });
+function renderHonor(){
+  const t = totals(records).slice(0, 15), first = page === 0, list = first ? t.slice(0, 5) : t.slice(5, 15), base = first ? 0 : 5;
+  const row = (s, i) => `<div class="row ${i < 3 ? "r" + (i + 1) : ""}" style="animation-delay:${(i - base) * 60}ms"><span class="medal num ${i < 3 ? "m" + (i + 1) : ""}">${i + 1}</span><div class="nm">${esc(s.name)}<span>‹${esc(s.short)}›</span></div><div class="prize num">${i < 5 ? PR[i] : 50}<small>ريال</small></div></div>`;
+  $("list").innerHTML = `<div class="honw"><h2 class="honh">🏅 تكريم الطلاب الأوائل</h2><p class="hons">${first ? "المراكز الخمسة الأولى" : "من المركز السادس إلى الخامس عشر — جائزة كل طالب 50 ريال"}</p><div class="honl ${first ? "p0" : "p1"}">${list.map((s, k) => row(s, base + k)).join("") || '<p class="empty">لا يوجد طلاب بعد</p>'}</div></div>`;
+  $("pageInfo").textContent = `صفحة ${page + 1} من 2`; $("dots").innerHTML = [0, 1].map(i => `<i class="${i === page ? "on" : ""}"></i>`).join("");
+}
 listenWeek(q => { LQ = q; QH = weekSlide(q); if (typeof page !== "undefined" && page === cardPages()) render(); }, () => {});
 setInterval(() => { const h = weekSlide(LQ); if (h !== QH) { QH = h; if (page === cardPages()) render(); } }, 60000);
-listenTent(on => { TENT = on; document.body.classList.toggle("tent", on); $("tentTitle").hidden = !on; const l = totals(records).filter(s => s.points > (TENT ? 400 : MIN_POINTS)); all = l; rest = l; page = 0; render(); auto(); });
+listenTent(on => { TENT = on; document.body.classList.toggle("tent", on); $("tentTitle").hidden = !on || HONOR; const l = totals(records).filter(s => s.points > (TENT ? 400 : MIN_POINTS)); all = l; rest = l; page = 0; render(); auto(); });
 const PER = 8, SECS = 10;
 let all = [], rest = [], page = 0, timer = null, prev = null, records = [];
 const cardPages = () => Math.max(1, Math.ceil(rest.length / PER));
-const pages = () => cardPages() + (TENT ? 0 : 1);
+const pages = () => HONOR ? 2 : cardPages() + (TENT ? 0 : 1);
 function podium(){
   const t = all.slice(0,3), order = [1,0,2];
   $("podium").innerHTML = t.length ? order.filter(i=>t[i]).map(i=>{const s=t[i];return `<article class="pod p${i+1}"><span class="medal m${i+1}">${i+1}</span><div class="nm">${esc(s.name)}</div><div class="cl">‹${esc(s.short)}›</div><div class="pt num">${s.points}<small>نقطة</small></div></article>`}).join("") : "";
 }
 function render(hits=new Set()){
+  if(HONOR){ renderHonor(); return; }
   if(page===cardPages()){ $("list").innerHTML = `<div class="qfull" aria-label="سؤال الأسبوع">${QH}</div>`; const n=pages(); $("pageInfo").textContent=`صفحة ${n} من ${n}`; $("dots").innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===page?"on":""}"></i>`).join(""); return; }
   if(!all.length){ $("list").innerHTML = `<p class="empty">لم يتجاوز أي طالب ${TENT ? 400 : MIN_POINTS} نقطة بعد</p>`; return; }
   const st = page*PER;
@@ -110,7 +131,7 @@ listenRecords(recs=>{
   prev = new Map(totals(recs).map(s=>[s.cls+"|"+s.name,s.points]));
   all = list; rest = list;
   if(false) banner(`⭐ <b>+${best.d}</b> لـ ${esc(best.s.name)} ‹${esc(best.s.short)}›`);
-  const i = rest.findIndex(s=>hits.has(s.cls+"|"+s.name)); if(i>=0){ page=Math.floor(i/PER); auto(); }
+  const i = HONOR ? -1 : rest.findIndex(s=>hits.has(s.cls+"|"+s.name)); if(i>=0){ page=Math.floor(i/PER); auto(); }
   if(page>=pages()) page=0;
   render(hits); setLive(true,"مباشر");
 }, ()=>setLive(false,"غير متصل"));

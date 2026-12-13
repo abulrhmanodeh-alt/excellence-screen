@@ -75,4 +75,6 @@ export function weekSlide(q, cls = "") {
   return slide(q.text, q.tpl, q.by || "", cls);
 }
 export function listenTent(cb) { return onSnapshot(doc(db, "config", "tent"), s => cb(!!(s.exists() && s.data().on)), () => cb(false)); }
+export function listenFlag(n, cb) { return onSnapshot(doc(db, "config", n), s => cb(!!(s.exists() && s.data().on)), () => cb(false)); }
+export async function setFlag(n, on) { await setDoc(doc(db, "config", n), { on: !!on, ts: Date.now() }); }
 export async function setTent(on) { await setDoc(doc(db, "config", "tent"), { on: !!on, ts: Date.now() }); }

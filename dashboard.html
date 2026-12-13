@@ -85,6 +85,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
 
     <section class="view on" id="v-overview">
       <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><span class="label" style="margin:0">🏕️ عرض الفائزين في الخيمة (فوق 400 نقطة)</span><div class="muted" id="tentSt" style="font-size:14px;margin-top:4px">…</div></div><button class="btn" id="tentBtn" type="button">تفعيل عرض الخيمة</button></div>
+      <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><span class="label" style="margin:0">🏅 عرض التكريم (الـ15 الأوائل والجوائز)</span><div class="muted" id="honSt" style="font-size:14px;margin-top:4px">…</div><div class="muted" style="font-size:13px;margin-top:4px">الأول 300 · الثاني 250 · الثالث 200 · الرابع 150 · الخامس 100 · من 6 إلى 15: 50 ريال</div></div><button class="btn" id="honBtn" type="button">تفعيل عرض التكريم</button></div>
       <div class="stats">
         <div class="card stat"><div class="k">إجمالي الرصد</div><div class="v num" id="sRec">—</div></div>
         <div class="card stat"><div class="k">إجمالي النقاط</div><div class="v num" id="sPts">—</div></div>
@@ -307,7 +308,9 @@ $("syncBtn").onclick=()=>sync(true);
 setInterval(()=>sync(false),120000);
 
 // ---- سؤال الأسبوع ----
-import("./qtpl.js?v=5").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey, listenTent, setTent }) => {
+import("./qtpl.js?v=6").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey, listenTent, setTent, listenFlag, setFlag }) => {
+  let honOn = false; listenFlag("honor", on => { honOn = on; $("honBtn").textContent = on ? "إيقاف عرض التكريم" : "تفعيل عرض التكريم"; $("honBtn").className = on ? "btn danger" : "btn"; $("honSt").textContent = on ? "مفعّل — شاشة العرض تعرض الـ15 الأوائل مع جوائزهم" : "غير مفعّل"; });
+  $("honBtn").onclick = async () => { $("honBtn").disabled = true; try { await setFlag("honor", !honOn); addLog("question", "الإدارة", (honOn ? "إيقاف" : "تفعيل") + " عرض التكريم"); } catch (e) { toast("تعذّر الحفظ", 1); } $("honBtn").disabled = false; };
   let tentOn = false; listenTent(on => { tentOn = on; $("tentBtn").textContent = on ? "إيقاف عرض الخيمة" : "تفعيل عرض الخيمة"; $("tentBtn").className = on ? "btn danger" : "btn"; $("tentSt").textContent = on ? "مفعّل — شاشة العرض تعرض الطلاب فوق 400 نقطة" : "غير مفعّل"; });
   $("tentBtn").onclick = async () => { $("tentBtn").disabled = true; try { await setTent(!tentOn); addLog("question", "الإدارة", (tentOn ? "إيقاف" : "تفعيل") + " عرض الفائزين في الخيمة"); } catch (e) { toast("تعذّر الحفظ", 1); } $("tentBtn").disabled = false; };
   let qTpl = 0, qKey = weekKey(), qCur = null, dirty = false;
