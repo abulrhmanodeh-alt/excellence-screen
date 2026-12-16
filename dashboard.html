@@ -158,9 +158,21 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
           <div style="text-align:center;min-width:220px"><b id="hPos" style="font-size:16px">…</b><div class="muted num" id="hCnt" style="font-size:13px"></div></div>
           <button class="btn ghost" id="hNext" type="button">التالي ←</button>
         </div>
-        <p class="muted" style="font-size:13.5px">الشاشة لا تتغير تلقائياً — تتغير فقط لما تضغط التالي أو السابق. الأول 300 ريال · الثاني 250 · الثالث 200 · الرابع 150 · الخامس 100 + تذكرة عمرة (له ولوالده) للخمسة الأوائل · من 6 إلى 15: 50 ريال + خصم 20٪.</p>
+        <p class="muted" style="font-size:13.5px">الترتيب: شريحة الافتتاح ← فيديو كلمة الحفل ← الطلاب الـ15. الشاشة لا تتغير تلقائياً — تتغير فقط لما تضغط التالي أو السابق. الأول 300 ريال · الثاني 250 · الثالث 200 · الرابع 150 · الخامس 100 + تذكرة عمرة (له ولوالده) للخمسة الأوائل · من 6 إلى 15: 50 ريال + خصم 20٪.</p>
         <span class="label" style="margin:0">المعروض الآن على الشاشة</span>
         <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--edge-2);background:#000"><iframe id="hFrame" title="معاينة شاشة العرض" style="position:absolute;top:0;right:0;width:1600px;height:900px;border:0;transform-origin:top right;pointer-events:none"></iframe></div>
+      </div>
+      <div class="card" style="display:grid;gap:14px;margin-top:16px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div><h3 style="font-size:20px">🎖️ الحاصلين على 400+ (خصم 20٪ على العمرة)</h3><div class="muted" id="p4St" style="font-size:14px;margin-top:4px">…</div></div>
+          <button class="btn" id="p4On" type="button">تفعيل العرض</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px">
+          <button class="btn ghost" id="p4Prev" type="button">→ السابق</button>
+          <b id="p4Pos" class="num" style="font-size:16px;min-width:140px;text-align:center">…</b>
+          <button class="btn ghost" id="p4Next" type="button">التالي ←</button>
+        </div>
+        <p class="muted" style="font-size:13.5px">يعرض كل طالب عنده 400 نقطة أو أكثر وليس من الـ15 الأوائل، 8 طلاب في كل صفحة. التفعيل مستقل عن عرض التكريم، ويظهر في المعاينة فوق.</p>
       </div>
     </section>
 
@@ -325,19 +337,27 @@ $("syncBtn").onclick=()=>sync(true);
 setInterval(()=>sync(false),120000);
 
 // ---- سؤال الأسبوع ----
-import("./qtpl.js?v=7").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey, listenTent, setTent, listenFlag, setFlag }) => {
+import("./qtpl.js?v=8").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey, listenTent, setTent, listenFlag, setFlag }) => {
   let H = { on: false, idx: 0 }, N = 0;
   const hUpd = () => { const t = totals(records || []).slice(0, 15); N = t.length;
     $("hOn").textContent = H.on ? "إيقاف العرض" : "تفعيل العرض"; $("hOn").className = H.on ? "btn danger" : "btn";
     $("hSt").textContent = H.on ? "🟢 مفعّل على شاشة العرض" : "⚪ غير مفعّل";
-    const i = Math.min(H.idx, N); $("hPos").textContent = i === 0 ? "شريحة الافتتاح: تكريم مسابقة التميز" : `المركز ${i}: ${t[i - 1].name} ‹${t[i - 1].short}›`;
-    $("hCnt").textContent = `${i + 1} / ${N + 1}`; $("hPrev").disabled = i <= 0; $("hNext").disabled = i >= N; };
-  import("./qtpl.js?v=7").then(Q => Q.listenHonor(h => { H = h; hUpd(); }));
+    const i = Math.min(H.idx, N + 1); $("hPos").textContent = i === 0 ? "شريحة الافتتاح: تكريم مسابقة التميز" : i === 1 ? "🎬 فيديو كلمة الحفل" : `المركز ${i - 1}: ${t[i - 2].name} ‹${t[i - 2].short}›`;
+    $("hCnt").textContent = `${i + 1} / ${N + 2}`; $("hPrev").disabled = i <= 0; $("hNext").disabled = i >= N + 1;
+    const L = totals(records || []).slice(15).filter(s => s.points >= 400); P4N = Math.max(1, Math.ceil(L.length / 8)); const p = Math.min(H.p4i, P4N - 1);
+    $("p4On").textContent = H.p4 ? "إيقاف العرض" : "تفعيل العرض"; $("p4On").className = H.p4 ? "btn danger" : "btn";
+    $("p4St").textContent = (H.p4 ? "🟢 مفعّل على شاشة العرض" : "⚪ غير مفعّل") + ` — عدد الطلاب: ${L.length}`;
+    $("p4Pos").textContent = `صفحة ${p + 1} / ${P4N}`; $("p4Prev").disabled = p <= 0; $("p4Next").disabled = p >= P4N - 1; };
+  let P4N = 1;
+  import("./qtpl.js?v=8").then(Q => Q.listenHonor(h => { H = h; hUpd(); }));
   setInterval(hUpd, 3000);
-  const hSet = async p => { try { const Q = await import("./qtpl.js?v=7"); await Q.setHonor(p); } catch (e) { toast("تعذّر الحفظ", 1); } };
+  const hSet = async p => { try { const Q = await import("./qtpl.js?v=8"); await Q.setHonor(p); } catch (e) { toast("تعذّر الحفظ", 1); } };
   $("hOn").onclick = async () => { const on = !H.on; await hSet(on ? { on: true, idx: 0 } : { on: false }); addLog("question", "الإدارة", (on ? "تفعيل" : "إيقاف") + " عرض التكريم"); };
   $("hPrev").onclick = () => hSet({ idx: Math.max(0, Math.min(H.idx, N) - 1) });
-  $("hNext").onclick = () => hSet({ idx: Math.min(N, H.idx + 1) });
+  $("hNext").onclick = () => hSet({ idx: Math.min(N + 1, H.idx + 1) });
+  $("p4On").onclick = async () => { const on = !H.p4; await hSet(on ? { p4: true, p4i: 0 } : { p4: false }); addLog("question", "الإدارة", (on ? "تفعيل" : "إيقاف") + " عرض الحاصلين على 400+"); };
+  $("p4Prev").onclick = () => hSet({ p4i: Math.max(0, Math.min(H.p4i, P4N - 1) - 1) });
+  $("p4Next").onclick = () => hSet({ p4i: Math.min(P4N - 1, H.p4i + 1) });
   new ResizeObserver(() => { const f = $("hFrame"); f.style.transform = `scale(${f.parentElement.clientWidth / 1600})`; }).observe($("hFrame").parentElement);
   document.querySelector('[data-v="honor"]').addEventListener("click", () => { const f = $("hFrame"); if (!f.src.includes("index.html")) f.src = "index.html?preview=1"; });
   let tentOn = false; listenTent(on => { tentOn = on; $("tentBtn").textContent = on ? "إيقاف عرض الخيمة" : "تفعيل عرض الخيمة"; $("tentBtn").className = on ? "btn danger" : "btn"; $("tentSt").textContent = on ? "مفعّل — شاشة العرض تعرض الطلاب فوق 400 نقطة" : "غير مفعّل"; });

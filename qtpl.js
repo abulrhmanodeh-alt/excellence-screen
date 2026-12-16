@@ -75,7 +75,7 @@ export function weekSlide(q, cls = "") {
   return slide(q.text, q.tpl, q.by || "", cls);
 }
 export function listenTent(cb) { return onSnapshot(doc(db, "config", "tent"), s => cb(!!(s.exists() && s.data().on)), () => cb(false)); }
-export function listenHonor(cb) { return onSnapshot(doc(db, "config", "honor"), s => { const d = s.exists() ? s.data() : {}; cb({ on: !!d.on, idx: d.idx | 0 }); }, () => cb({ on: false, idx: 0 })); }
+export function listenHonor(cb) { return onSnapshot(doc(db, "config", "honor"), s => { const d = s.exists() ? s.data() : {}; cb({ on: !!d.on, idx: d.idx | 0, p4: !!d.p4, p4i: d.p4i | 0 }); }, () => cb({ on: false, idx: 0, p4: false, p4i: 0 })); }
 export async function setHonor(patch) { await setDoc(doc(db, "config", "honor"), { ...patch, ts: Date.now() }, { merge: true }); }
 export function listenFlag(n, cb) { return onSnapshot(doc(db, "config", n), s => cb(!!(s.exists() && s.data().on)), () => cb(false)); }
 export async function setFlag(n, on) { await setDoc(doc(db, "config", n), { on: !!on, ts: Date.now() }); }
