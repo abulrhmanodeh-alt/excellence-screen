@@ -75,6 +75,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
     <button class="nav" data-v="observers">👥 الرصّاد</button>
     <button class="nav" data-v="teachers">🧑‍🏫 المعلمون</button>
     <button class="nav" data-v="question">❓ سؤال الأسبوع</button>
+    <button class="nav" data-v="honor">🏅 التكريم</button>
     <button class="nav" data-v="newyear">🎓 نهاية العام</button>
     <button class="nav" data-v="logs">🕓 سجل العمليات</button>
     <div class="foot"><a href="./" target="_blank">شاشة العرض ↗</a><a href="rasd.html" target="_blank">موقع الرصد ↗</a><span id="me"></span><button class="btn ghost sm" id="logout">تسجيل الخروج</button></div>
@@ -85,7 +86,6 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
 
     <section class="view on" id="v-overview">
       <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><span class="label" style="margin:0">🏕️ عرض الفائزين في الخيمة (فوق 400 نقطة)</span><div class="muted" id="tentSt" style="font-size:14px;margin-top:4px">…</div></div><button class="btn" id="tentBtn" type="button">تفعيل عرض الخيمة</button></div>
-      <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><span class="label" style="margin:0">🏅 عرض التكريم (الـ15 الأوائل والجوائز)</span><div class="muted" id="honSt" style="font-size:14px;margin-top:4px">…</div><div class="muted" style="font-size:13px;margin-top:4px">الأول 300 · الثاني 250 · الثالث 200 · الرابع 150 · الخامس 100 · من 6 إلى 15: 50 ريال</div></div><button class="btn" id="honBtn" type="button">تفعيل عرض التكريم</button></div>
       <div class="stats">
         <div class="card stat"><div class="k">إجمالي الرصد</div><div class="v num" id="sRec">—</div></div>
         <div class="card stat"><div class="k">إجمالي النقاط</div><div class="v num" id="sPts">—</div></div>
@@ -145,6 +145,23 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
         <div class="card"><span class="label">المعاينة — <span id="qTn"></span></span><div id="qPrev" style="aspect-ratio:16/10"></div></div>
       </div>
       <div class="card" style="margin-top:16px"><span class="label">شكل الشريحة (٦٤ قالب)</span><div id="qGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:52vh;overflow:auto"></div></div>
+    </section>
+
+    <section class="view" id="v-honor">
+      <div class="card" style="display:grid;gap:14px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div><h3 style="font-size:20px">🏅 عرض التكريم</h3><div class="muted" id="hSt" style="font-size:14px;margin-top:4px">…</div></div>
+          <button class="btn" id="hOn" type="button">تفعيل العرض</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px">
+          <button class="btn ghost" id="hPrev" type="button">→ السابق</button>
+          <div style="text-align:center;min-width:220px"><b id="hPos" style="font-size:16px">…</b><div class="muted num" id="hCnt" style="font-size:13px"></div></div>
+          <button class="btn ghost" id="hNext" type="button">التالي ←</button>
+        </div>
+        <p class="muted" style="font-size:13.5px">الشاشة لا تتغير تلقائياً — تتغير فقط لما تضغط التالي أو السابق. الأول 300 ريال · الثاني 250 · الثالث 200 · الرابع 150 · الخامس 100 + تذكرة عمرة (له ولوالده) للخمسة الأوائل · من 6 إلى 15: 50 ريال + خصم 20٪.</p>
+        <span class="label" style="margin:0">المعروض الآن على الشاشة</span>
+        <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--edge-2);background:#000"><iframe id="hFrame" title="معاينة شاشة العرض" style="position:absolute;top:0;right:0;width:1600px;height:900px;border:0;transform-origin:top right;pointer-events:none"></iframe></div>
+      </div>
     </section>
 
     <section class="view" id="v-newyear">
@@ -215,7 +232,7 @@ onAuthStateChanged(auth,async u=>{
   $("auth").style.display="none"; $("app").style.display="grid"; $("me").textContent=u.email.replace("@excellence-school.app",""); if(!started){started=true;start(u.email.replace("@excellence-school.app",""));} });
 
 // ---- التنقل ----
-const titles={overview:"نظرة عامة",rasd:"الرصد",records:"السجلات",students:"الطلاب",observers:"الرصّاد",teachers:"المعلمون",question:"سؤال الأسبوع",newyear:"نهاية العام",logs:"سجل العمليات"};
+const titles={overview:"نظرة عامة",rasd:"الرصد",records:"السجلات",students:"الطلاب",observers:"الرصّاد",teachers:"المعلمون",question:"سؤال الأسبوع",honor:"التكريم",newyear:"نهاية العام",logs:"سجل العمليات"};
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v)); $("vTitle").textContent=titles[b.dataset.v]; $("side").classList.remove("open"); if(b.dataset.v==="logs")loadLogs(); });
 $("menu").onclick=()=>$("side").classList.toggle("open");
@@ -308,9 +325,21 @@ $("syncBtn").onclick=()=>sync(true);
 setInterval(()=>sync(false),120000);
 
 // ---- سؤال الأسبوع ----
-import("./qtpl.js?v=6").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey, listenTent, setTent, listenFlag, setFlag }) => {
-  let honOn = false; listenFlag("honor", on => { honOn = on; $("honBtn").textContent = on ? "إيقاف عرض التكريم" : "تفعيل عرض التكريم"; $("honBtn").className = on ? "btn danger" : "btn"; $("honSt").textContent = on ? "مفعّل — شاشة العرض تعرض الـ15 الأوائل مع جوائزهم" : "غير مفعّل"; });
-  $("honBtn").onclick = async () => { $("honBtn").disabled = true; try { await setFlag("honor", !honOn); addLog("question", "الإدارة", (honOn ? "إيقاف" : "تفعيل") + " عرض التكريم"); } catch (e) { toast("تعذّر الحفظ", 1); } $("honBtn").disabled = false; };
+import("./qtpl.js?v=7").then(({ TEMPLATES, slide, listenWeek, saveWeek, weekKey, listenTent, setTent, listenFlag, setFlag }) => {
+  let H = { on: false, idx: 0 }, N = 0;
+  const hUpd = () => { const t = totals(records || []).slice(0, 15); N = t.length;
+    $("hOn").textContent = H.on ? "إيقاف العرض" : "تفعيل العرض"; $("hOn").className = H.on ? "btn danger" : "btn";
+    $("hSt").textContent = H.on ? "🟢 مفعّل على شاشة العرض" : "⚪ غير مفعّل";
+    const i = Math.min(H.idx, N); $("hPos").textContent = i === 0 ? "شريحة الافتتاح: تكريم مسابقة التميز" : `المركز ${i}: ${t[i - 1].name} ‹${t[i - 1].short}›`;
+    $("hCnt").textContent = `${i + 1} / ${N + 1}`; $("hPrev").disabled = i <= 0; $("hNext").disabled = i >= N; };
+  import("./qtpl.js?v=7").then(Q => Q.listenHonor(h => { H = h; hUpd(); }));
+  setInterval(hUpd, 3000);
+  const hSet = async p => { try { const Q = await import("./qtpl.js?v=7"); await Q.setHonor(p); } catch (e) { toast("تعذّر الحفظ", 1); } };
+  $("hOn").onclick = async () => { const on = !H.on; await hSet(on ? { on: true, idx: 0 } : { on: false }); addLog("question", "الإدارة", (on ? "تفعيل" : "إيقاف") + " عرض التكريم"); };
+  $("hPrev").onclick = () => hSet({ idx: Math.max(0, Math.min(H.idx, N) - 1) });
+  $("hNext").onclick = () => hSet({ idx: Math.min(N, H.idx + 1) });
+  new ResizeObserver(() => { const f = $("hFrame"); f.style.transform = `scale(${f.parentElement.clientWidth / 1600})`; }).observe($("hFrame").parentElement);
+  document.querySelector('[data-v="honor"]').addEventListener("click", () => { const f = $("hFrame"); if (!f.src.includes("index.html")) f.src = "index.html?preview=1"; });
   let tentOn = false; listenTent(on => { tentOn = on; $("tentBtn").textContent = on ? "إيقاف عرض الخيمة" : "تفعيل عرض الخيمة"; $("tentBtn").className = on ? "btn danger" : "btn"; $("tentSt").textContent = on ? "مفعّل — شاشة العرض تعرض الطلاب فوق 400 نقطة" : "غير مفعّل"; });
   $("tentBtn").onclick = async () => { $("tentBtn").disabled = true; try { await setTent(!tentOn); addLog("question", "الإدارة", (tentOn ? "إيقاف" : "تفعيل") + " عرض الفائزين في الخيمة"); } catch (e) { toast("تعذّر الحفظ", 1); } $("tentBtn").disabled = false; };
   let qTpl = 0, qKey = weekKey(), qCur = null, dirty = false;

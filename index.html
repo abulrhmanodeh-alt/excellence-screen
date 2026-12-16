@@ -68,9 +68,44 @@ footer{display:flex;align-items:center;justify-content:center;gap:16px;padding:1
 .banner.show{opacity:1;transform:none}.banner b{color:var(--gold)}
 body.fs #show{display:none}
 @media (max-width:760px){.qfull{min-height:60vw}body{overflow:auto;height:auto}.podium{grid-template-columns:1fr}.pod.p1{order:-1}.list{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}.row{min-height:56px}}
+
+#hstage{position:fixed;inset:0;z-index:50;overflow:hidden;display:grid;place-items:center;background:radial-gradient(1200px 800px at 50% 35%,#15443b 0%,#0a1d1f 55%,#040b0d 100%);color:#f3ebd8}
+#hstage[hidden]{display:none}
+#hstage .rays{position:absolute;left:50%;top:42%;width:220vmax;height:220vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(233,185,73,.07) 0 6deg,transparent 6deg 18deg);animation:hsSpin 90s linear infinite;mask:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%)}
+#hstage .frame{position:absolute;inset:2.2vmin;border:1px solid rgba(233,185,73,.35);border-radius:3vmin;pointer-events:none}
+#hstage .frame::after{content:"";position:absolute;inset:1.2vmin;border:1px solid rgba(233,185,73,.15);border-radius:2.4vmin}
+#hstage .dust i{position:absolute;bottom:-10px;border-radius:50%;background:#e9b949;opacity:0;animation:hsFloat linear infinite}
+.hs{position:relative;z-index:1;display:grid;justify-items:center;text-align:center;gap:2.2vh;padding:4vh 6vw;max-width:92vw}
+.hs>*{opacity:0;transform:translateY(2.4vh);animation:hsUp .8s cubic-bezier(.23,1,.32,1) forwards}
+.hs>*:nth-child(2){animation-delay:.12s}.hs>*:nth-child(3){animation-delay:.24s}.hs>*:nth-child(4){animation-delay:.36s}.hs>*:nth-child(5){animation-delay:.48s}.hs>*:nth-child(6){animation-delay:.6s}
+.hs .logo{height:12vh;background:#fff;border-radius:2vh;padding:1vh 1.4vh;box-shadow:0 2vh 6vh -2vh rgba(233,185,73,.45)}
+.hs .gold{background:linear-gradient(100deg,#fff1c2 0%,#f6d77d 30%,#e9b949 50%,#fff1c2 70%,#e9b949 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hsUp .8s cubic-bezier(.23,1,.32,1) forwards,hsShine 5s ease-in-out 1s infinite}
+.hs .t1{font-size:min(10vw,15vh);font-weight:800;line-height:1.15}
+.hs .t2{font-size:min(4.4vw,6.5vh);font-weight:800;color:#f3ebd8}
+.hs .line{width:min(40vw,60vh);height:2px;background:linear-gradient(90deg,transparent,#e9b949,transparent)}
+.hs .t3{font-size:min(2.8vw,4.4vh);font-weight:700;color:#cfe3df;line-height:1.7}
+.hs .rank{display:flex;align-items:center;gap:1.6vw;font-size:min(3.4vw,5.4vh);font-weight:800;color:#e9b949}
+.hs .rank b{display:grid;place-items:center;width:min(9vw,14vh);height:min(9vw,14vh);border-radius:50%;font-size:min(5vw,8vh);color:#1d1400;background:radial-gradient(circle at 35% 30%,#fff3c4,#e9b949 60%,#a8781c);box-shadow:0 0 0 .5vh rgba(233,185,73,.25),0 2vh 5vh -1vh rgba(233,185,73,.6)}
+.hs .rank.r2 b{background:radial-gradient(circle at 35% 30%,#ffffff,#c9ced6 60%,#7d848f);color:#1b1f24}
+.hs .rank.r3 b{background:radial-gradient(circle at 35% 30%,#ffe0c2,#c98a55 60%,#7a4a22);color:#1d0f04}
+.hs .rank.rx b{background:radial-gradient(circle at 35% 30%,#3a6e66,#1f4b45 60%,#10302c);color:#f6d77d;box-shadow:0 0 0 .5vh rgba(233,185,73,.35)}
+.hs .nm{font-size:min(8vw,12vh);font-weight:800;line-height:1.25;color:#fff}
+.hs .meta{font-size:min(2.6vw,4vh);font-weight:700;color:#b5cfcc}
+.hs .prizes{display:flex;flex-wrap:wrap;justify-content:center;gap:2.4vw;margin-top:1vh}
+.hs .pz{min-width:min(26vw,40vh);padding:2.6vh 2.6vw;border-radius:2.4vh;background:linear-gradient(180deg,rgba(233,185,73,.16),rgba(233,185,73,.05));border:1px solid rgba(233,185,73,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2vh 5vh -2vh rgba(0,0,0,.6);display:grid;gap:.8vh}
+.hs .pz .ic{font-size:min(4.4vw,7vh);line-height:1}
+.hs .pz .v{font-size:min(4.6vw,7.4vh);font-weight:800;color:#f6d77d;line-height:1.2}
+.hs .pz .n{font-size:min(2.2vw,3.4vh);font-weight:700;color:#e8dcc0}
+.hs .foot{font-size:min(1.8vw,2.8vh);color:#8fb1ab;font-weight:700;margin-top:1vh}
+@keyframes hsUp{to{opacity:1;transform:none}}
+@keyframes hsShine{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+@keyframes hsSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes hsFloat{0%{opacity:0;transform:translateY(0)}15%{opacity:.6}100%{opacity:0;transform:translateY(-110vh)}}
+@media (prefers-reduced-motion:reduce){#hstage *{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body data-idle="1">
+<div id="hstage" role="region" aria-label="تكريم مسابقة التميز" aria-live="polite" hidden></div>
 <header>
   <img class="logo" src="logo.png" alt="وزارة التعليم">
   <div class="titles"><h1>🏆 مسابقة التميز</h1><p>متوسطة إبراهيم العبدالوهاب</p></div>
@@ -84,11 +119,10 @@ body.fs #show{display:none}
 <div class="banner" id="banner" role="status" aria-live="polite"></div>
 <script type="module">
 import { $, esc, totals, listenRecords, syncSheet, MIN_POINTS } from "./app.js?v=4";
-import { slide, listenWeek, weekSlide, listenTent, listenFlag } from "./qtpl.js?v=6";
+import { slide, listenWeek, weekSlide, listenTent, listenFlag, listenHonor } from "./qtpl.js?v=7";
 let QH = slide("لم يتم وضع سؤال الأسبوع بعد", 0, "", "empty");
 let LQ = null, TENT = false, HONOR = false;
 const PR = [300, 250, 200, 150, 100];
-listenFlag("honor", on => { HONOR = on; document.body.classList.toggle("honor", on); $("tentTitle").hidden = on || !TENT; page = 0; render(); auto(); });
 function renderHonor(){
   const t = totals(records).slice(0, 15), first = page === 0, list = first ? t.slice(0, 5) : t.slice(5, 15), base = first ? 0 : 5;
   const row = (s, i) => `<div class="row ${i < 3 ? "r" + (i + 1) : ""}" style="animation-delay:${(i - base) * 60}ms"><span class="medal num ${i < 3 ? "m" + (i + 1) : ""}">${i + 1}</span><div class="nm">${esc(s.name)}<span>‹${esc(s.short)}›</span></div><div class="prize num">${i < 5 ? PR[i] : 50}<small>ريال</small></div></div>`;
@@ -97,6 +131,27 @@ function renderHonor(){
 }
 listenWeek(q => { LQ = q; QH = weekSlide(q); if (typeof page !== "undefined" && page === cardPages()) render(); }, () => {});
 setInterval(() => { const h = weekSlide(LQ); if (h !== QH) { QH = h; if (page === cardPages()) render(); } }, 60000);
+let HIDX = 0, HKEY = "";
+const ORD = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر"];
+const CASH = [300, 250, 200, 150, 100];
+function initStage(){ const st=$("hstage"); if(st.dataset.init) return; st.dataset.init=1; st.innerHTML='<div class="rays" aria-hidden="true"></div><div class="frame" aria-hidden="true"></div><div class="dust" aria-hidden="true"></div><div id="hsBody"></div>'; const d=st.querySelector(".dust"); for(let i=0;i<34;i++){const e=document.createElement("i");const z=1+Math.random()*3;e.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${8+Math.random()*10}s;animation-delay:${Math.random()*8}s`;d.appendChild(e);} }
+function showStage(){
+  const st=$("hstage"); if(!HONOR){ st.hidden=true; HKEY=""; return; }
+  initStage(); st.hidden=false;
+  const t=totals(records).slice(0,15), idx=Math.max(0,Math.min(HIDX,t.length));
+  let html;
+  if(idx===0){
+    html=`<div class="hs"><img class="logo" src="logo.png" alt="وزارة التعليم"><div class="t1 gold">تكريم مسابقة التميز</div><div class="t2">مدرسة إبراهيم بن عبدالوهاب</div><div class="line" aria-hidden="true"></div><div class="t3">هنا يُصنع التميّز… وهنا نكرّم صُنّاعه<br>فخورون بكم يا فرسان العلم والأخلاق</div></div>`;
+  } else {
+    const s=t[idx-1], i=idx-1, top=i<5;
+    const pz=top
+      ? `<div class="pz"><div class="ic">💰</div><div class="v">${CASH[i]} ريال</div><div class="n">جائزة نقدية</div></div><div class="pz"><div class="ic">🕋</div><div class="v">تذكرة عمرة</div><div class="n">له ولوالده</div></div>`
+      : `<div class="pz"><div class="ic">💰</div><div class="v">50 ريال</div><div class="n">جائزة نقدية</div></div><div class="pz"><div class="ic">🏷️</div><div class="v">خصم 20٪</div><div class="n">قسيمة خصم</div></div>`;
+    html=`<div class="hs"><div class="rank ${i<3?"r"+(i+1):"rx"}">المركز <b class="num">${idx}</b> ${ORD[i]}</div><div class="nm">${esc(s.name)}</div><div class="meta">${esc(s.short)} · <span class="num">${s.points}</span> نقطة</div><div class="prizes">${pz}</div><div class="foot">تكريم مسابقة التميز — مدرسة إبراهيم بن عبدالوهاب</div></div>`;
+  }
+  const key=idx+"|"+html; if(key!==HKEY){ HKEY=key; $("hsBody").innerHTML=html; }
+}
+listenHonor(h => { const was=HONOR; HONOR=h.on; HIDX=h.idx; document.body.classList.toggle("honor", HONOR); $("tentTitle").hidden = HONOR || !TENT; showStage(); if(was && !HONOR){ page=0; render(); auto(); } });
 listenTent(on => { TENT = on; document.body.classList.toggle("tent", on); $("tentTitle").hidden = !on || HONOR; const l = totals(records).filter(s => s.points > (TENT ? 400 : MIN_POINTS)); all = l; rest = l; page = 0; render(); auto(); });
 const PER = 8, SECS = 10;
 let all = [], rest = [], page = 0, timer = null, prev = null, records = [];
@@ -107,7 +162,7 @@ function podium(){
   $("podium").innerHTML = t.length ? order.filter(i=>t[i]).map(i=>{const s=t[i];return `<article class="pod p${i+1}"><span class="medal m${i+1}">${i+1}</span><div class="nm">${esc(s.name)}</div><div class="cl">‹${esc(s.short)}›</div><div class="pt num">${s.points}<small>نقطة</small></div></article>`}).join("") : "";
 }
 function render(hits=new Set()){
-  if(HONOR){ renderHonor(); return; }
+  if(HONOR){ showStage(); return; }
   if(page===cardPages()){ $("list").innerHTML = `<div class="qfull" aria-label="سؤال الأسبوع">${QH}</div>`; const n=pages(); $("pageInfo").textContent=`صفحة ${n} من ${n}`; $("dots").innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===page?"on":""}"></i>`).join(""); return; }
   if(!all.length){ $("list").innerHTML = `<p class="empty">لم يتجاوز أي طالب ${TENT ? 400 : MIN_POINTS} نقطة بعد</p>`; return; }
   const st = page*PER;
