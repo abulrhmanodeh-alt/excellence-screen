@@ -102,9 +102,13 @@ body.fs #show{display:none}
 @keyframes hsSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes hsFloat{0%{opacity:0;transform:translateY(0)}15%{opacity:.6}100%{opacity:0;transform:translateY(-110vh)}}
 @media (prefers-reduced-motion:reduce){#hstage *{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+#fsBtn{position:fixed;top:18px;left:18px;z-index:99999;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;border:1px solid rgba(233,185,73,.55);background:rgba(5,15,17,.78);color:#f6d77d;font:700 17px inherit;font-family:inherit;cursor:pointer;backdrop-filter:blur(6px);transition:opacity .3s,transform .15s}
+#fsBtn:active{transform:scale(.97)}
+body.fs #fsBtn{opacity:0}body.fs #fsBtn:hover,body.fs.mv #fsBtn{opacity:1}
 </style>
 </head>
 <body data-idle="1">
+<button id="fsBtn" aria-label="ملء الشاشة">⛶ <span>ملء الشاشة</span></button>
 <div id="hstage" role="region" aria-label="تكريم مسابقة التميز" aria-live="polite" hidden></div>
 <header>
   <img class="logo" src="logo.png" alt="وزارة التعليم">
@@ -196,5 +200,14 @@ async function sync(){ try{ await syncSheet(records,"شاشة العرض"); }cat
 let loaded=false; const iv=setInterval(()=>{ if(records.length||loaded){ clearInterval(iv); sync(); setInterval(sync,60000);} },2000); setTimeout(()=>loaded=true,15000);
 </script>
 <script src="fx.js?v=2" defer></script>
+<script>
+(()=>{const b=document.getElementById("fsBtn"),t=b.querySelector("span");let h;
+if(/preview/.test(location.search)){b.remove();return}const isFs=()=>!!document.fullscreenElement;
+const sync=()=>{t.textContent=isFs()?"خروج من ملء الشاشة":"ملء الشاشة";document.body.classList.toggle("fs",isFs());};
+const tog=async()=>{try{isFs()?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){}};
+b.onclick=tog;document.addEventListener("dblclick",tog);document.addEventListener("fullscreenchange",sync);
+document.addEventListener("keydown",e=>{if(e.key==="f"||e.key==="F")tog()});
+document.addEventListener("mousemove",()=>{document.body.classList.add("mv");clearTimeout(h);h=setTimeout(()=>document.body.classList.remove("mv"),2000)});})();
+</script>
 </body>
 </html>
