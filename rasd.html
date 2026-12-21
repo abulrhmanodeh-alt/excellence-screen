@@ -173,7 +173,7 @@ $("send").onclick=async()=>{
   if(ci<0) return toast("اختر الصف",1); if(!sel.size) return toast("اختر طالباً واحداً على الأقل",1);
   if(!GOLD&&!(pts>=PTS_MIN&&pts<=PTS_MAX)) return toast(`النقاط لازم تكون من ${PTS_MIN} إلى ${PTS_MAX}`,1); if(!t) return toast("اختر اسم المعلم",1);
   store.set("teacher",t); const names=[...sel]; $("send").disabled=true; let ok=0,fail=0,noMirror=0;
-  for(const n of names){ try{ const r=GOLD?await goldRecord({cls:CLASSES[ci],name:n,teacher:t,observer}):await submitRecord({cls:CLASSES[ci],name:n,points:pts,teacher:t,observer}); ok++; if(!r.mirrored)noMirror++; }catch(e){ fail++; } $("send").textContent=`جارٍ الرصد… ${ok+fail}/${names.length}`; }
+  for(const n of names){ try{ const r=GOLD?await goldRecord({cls:CLASSES[window.__goldOwner&&window.__goldOwner.has(n)?window.__goldOwner.get(n):ci],name:n,teacher:t,observer}):await submitRecord({cls:CLASSES[ci],name:n,points:pts,teacher:t,observer}); ok++; if(!r.mirrored)noMirror++; }catch(e){ fail++; } $("send").textContent=`جارٍ الرصد… ${ok+fail}/${names.length}`; }
   $("send").disabled=false; $("send").textContent=GOLD?"رصد البطاقة الذهبية (100 نقطة)":"رصد النقاط";
   if(fail) toast(`تعذّر رصد ${fail} من ${names.length}، تأكد من الإنترنت`,1);
   else { const dn=$("done"); $("doneTxt").textContent=`${pts} نقطة لـ ${names.length===1?names[0]:names.length+" طلاب"}`; dn.classList.remove("show"); void dn.offsetWidth; dn.classList.add("show"); setTimeout(()=>dn.classList.remove("show"),3000); sel.clear(); $("points").value=""; [...$("quick").children].forEach(x=>x.setAttribute("aria-pressed","false")); draw(); }
@@ -185,6 +185,11 @@ listenRecords(recs=>{
   $("recent").innerHTML=last.map(r=>`<tr class="${seen&&!seen.has(r.id)?"fresh":""} ${r.gold?"goldrow":""}"><td>${esc(r.name)}</td><td>${esc(shortClass(r.cls))}</td><td class="p num">${r.gold?"🏅 ":""}${r.points}</td><td>${esc(r.observer)}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">لا يوجد رصد بعد</td></tr>';
   seen=new Set(recs.map(r=>r.id));
 },()=>{$("recent").innerHTML='<tr><td colspan="4" class="muted">تعذّر الاتصال</td></tr>';});
+if(GOLD){ const GR=["اول","ثاني","ثالث"], GL=["أول متوسط","ثاني متوسط","ثالث متوسط"]; let gi=-1; const owner=new Map(); window.__goldOwner=owner;
+ $("classes").innerHTML=GL.map((g,i)=>'<button class="chip" data-g="'+i+'" aria-pressed="false">'+g+'</button>').join("");
+ $("classes").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;gi=+b.dataset.g;sel.clear();owner.clear();CLASSES.forEach((c,k)=>{if(c.replace("أ","ا").startsWith(GR[gi]))DATA.stu[k][1].forEach(n=>owner.set(n,k));});ci=0;[...$("classes").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("search").value="";draw();};
+ draw=function(){ if(gi<0)return; const q=$("search").value.trim(); $("students").innerHTML=[...owner.keys()].filter(n=>!q||n.includes(q)).map(n=>'<button class="chip" data-n="'+esc(n)+'" aria-pressed="'+sel.has(n)+'">'+esc(n)+' <small style="opacity:.7">'+esc(shortClass(CLASSES[owner.get(n)]))+'</small></button>').join("")||'<span class="muted">لا يوجد طالب بهذا الاسم</span>'; $("selc").textContent=sel.size?"("+sel.size+" محدد)":""; };
+ $("search").oninput=()=>draw(); }
 </script>
 <script src="fx.js?v=2" defer></script>
 <script type="module" src="fahd.js?v=10"></script>
