@@ -144,21 +144,22 @@ function renderHonor(){
 }
 listenWeek(q => { LQ = q; QH = weekSlide(q); if (typeof page !== "undefined" && page === cardPages()) render(); }, () => {});
 setInterval(() => { const h = weekSlide(LQ); if (h !== QH) { QH = h; if (page === cardPages()) render(); } }, 60000);
-let HIDX = 0, HKEY = "", P4 = false, P4I = 0; const PREV=/preview/.test(location.search); let HVURL=null, HVP=0;
+let HIDX = 0, HKEY = "", P4 = false, P4I = 0; const PREV=/preview/.test(location.search); let HVURL=null, HVP=0, HVURL2=null;
+if(!PREV){(async()=>{try{const c=await caches.open("hv-v1");let r=await c.match("honor-end.mp4");if(!r){const n=await fetch("honor-end.mp4");if(n.ok){await c.put("honor-end.mp4",n.clone());r=n;}}if(r)HVURL2=URL.createObjectURL(await r.blob());}catch(e){}})();}
 if(!PREV){(async()=>{try{const c=await caches.open("hv-v1");let r=await c.match("honor-speech.mp4");if(!r){const n=await fetch("honor-speech.mp4");if(n.ok){await c.put("honor-speech.mp4",n.clone());r=n;}}if(r)HVURL=URL.createObjectURL(await r.blob());}catch(e){try{const n=await fetch("honor-speech.mp4");HVURL=URL.createObjectURL(await n.blob());}catch(_){}}})();}
 const ORD = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر"];
 const CASH = [300, 250, 200, 150, 100];
 function initStage(){ const st=$("hstage"); if(st.dataset.init) return; st.dataset.init=1; st.innerHTML='<div class="rays" aria-hidden="true"></div><div class="frame" aria-hidden="true"></div><div class="dust" aria-hidden="true"></div><div id="hsBody"></div>'; const d=st.querySelector(".dust"); for(let i=0;i<34;i++){const e=document.createElement("i");const z=1+Math.random()*3;e.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${8+Math.random()*10}s;animation-delay:${Math.random()*8}s`;d.appendChild(e);} }
 function showStage(){
   const st=$("hstage"); if(!HONOR&&!P4){ st.hidden=true; HKEY=""; $("hsBody")&&($("hsBody").innerHTML=""); return; }
-  initStage(); st.hidden=false; st.classList.toggle("vid",!P4&&!PREV&&HIDX===1);
-  const all=totals(records), t=all.slice(0,15), idx=Math.max(0,Math.min(HIDX,t.length+1));
+  initStage(); st.hidden=false; st.classList.toggle("vid",!P4&&!PREV&&(HIDX===1||HIDX>=totals(records).slice(0,15).length+2));
+  const all=totals(records), t=all.slice(0,15), idx=Math.max(0,Math.min(HIDX,t.length+2)), END=t.length+2;
   let html;
   if(P4){
     const L=all.slice(15).filter(s=>s.points>=400), pg=Math.max(1,Math.ceil(L.length/8)), p=Math.min(P4I,pg-1), part=L.slice(p*8,p*8+8);
     html=`<div class="hs p4"><div class="t2" style="color:#cfe3df">للطلاب الحاصلين على 400 نقطة فأكثر</div><div class="t1 gold">خصم 20٪ على العمرة</div><div class="line" aria-hidden="true"></div><ol class="p4l" start="${p*8+1}">${part.map(s=>`<li><span class="n">${esc(s.name)}</span><span class="c">${esc(s.short)} · <b class="num">${s.points}</b> نقطة</span></li>`).join("")||'<li><span class="n">لا يوجد طلاب حالياً</span></li>'}</ol>${pg>1?`<div class="meta num">${p+1} / ${pg}</div>`:""}<div class="foot">تكريم مسابقة التميز — مدرسة إبراهيم بن عبدالوهاب</div></div>`;
-  } else if(idx===1){
-    html=PREV?`<div class="hs"><div class="t1 gold">🎬 فيديو كلمة الحفل</div><div class="t3">يُعرض الآن على شاشة العرض</div></div>`:`<div class="hvid"><video id="hv" src="${HVURL||"honor-speech.mp4"}" playsinline preload="auto"></video><button id="hvPlay" hidden>▶ تشغيل الكلمة</button></div>`;
+  } else if(idx===1||idx===END){ const vs=idx===1?(HVURL||"honor-speech.mp4"):(HVURL2||"honor-end.mp4");
+    html=PREV?`<div class="hs"><div class="t1 gold">🎬 ${idx===1?"فيديو كلمة الحفل":"فيديو الختام"}</div><div class="t3">يُعرض الآن على شاشة العرض</div></div>`:`<div class="hvid"><video id="hv" src="${vs}" playsinline preload="auto"></video><button id="hvPlay" hidden>▶ تشغيل الكلمة</button></div>`;
   } else if(idx===0){
     html=`<div class="hs"><img class="logo" src="logo.png" alt="وزارة التعليم"><div class="t1 gold">تكريم مسابقة التميز</div><div class="t2">مدرسة إبراهيم بن عبدالوهاب</div><div class="line" aria-hidden="true"></div><div class="t3">هنا يُصنع التميّز… وهنا نكرّم صُنّاعه<br>فخورون بكم يا فرسان العلم والأخلاق</div></div>`;
   } else {
@@ -168,7 +169,7 @@ function showStage(){
       : `<div class="pz"><div class="ic">💰</div><div class="v">50 ريال</div><div class="n">جائزة نقدية</div></div><div class="pz"><div class="ic">🏷️</div><div class="v">خصم 20٪</div><div class="n">قسيمة خصم</div></div>`;
     html=`<div class="hs"><div class="rank ${i<3?"r"+(i+1):"rx"}">المركز <b class="num">${i+1}</b> ${ORD[i]}</div><div class="nm">${esc(s.name)}</div><div class="meta">${esc(s.short)} · <span class="num">${s.points}</span> نقطة</div><div class="prizes">${pz}</div><div class="foot">تكريم مسابقة التميز — مدرسة إبراهيم بن عبدالوهاب</div></div>`;
   }
-  const key=(P4?"p4":idx)+"|"+((!P4&&idx===1)?"vid":html); if(key!==HKEY){ HKEY=key; $("hsBody").innerHTML=html;
+  const key=(P4?"p4":idx)+"|"+((!P4&&(idx===1||idx===END))?"vid"+idx:html); if(key!==HKEY){ HKEY=key; $("hsBody").innerHTML=html;
     const v=$("hv"); if(v){ const b=$("hvPlay"); b.onclick=()=>{v.muted=PREV;v.play();b.hidden=true}; v.play().catch(()=>{ if(!PREV){ b.hidden=false; } else { v.muted=true; v.play().catch(()=>{}); } }); } }
 }
 listenHonor(h => { const was=HONOR||P4; HONOR=h.on; HIDX=h.idx; P4=h.p4; P4I=h.p4i; document.body.classList.toggle("honor", HONOR||P4); $("tentTitle").hidden = HONOR || P4 || !TENT; showStage(); if(was && !HONOR && !P4){ page=0; render(); auto(); } });
