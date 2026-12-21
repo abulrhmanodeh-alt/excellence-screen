@@ -84,7 +84,7 @@ tr.goldrow td{background:rgba(233,185,73,.16);color:#f6d77d}
 <h1>متوسطة إبراهيم العبدالوهاب</h1><div class="line" aria-hidden="true"></div><p>مسابقة التميز</p>
 <button type="button" class="go" id="introGo">ابدأ</button></div></div>
 <div id="home"><div class="card"><img class="logo" src="logo.png" alt="وزارة التعليم"><h2 style="font-size:26px">وش تبي تسوي؟</h2>
-<div class="opts"><button type="button" class="opt" id="goRasd"><span aria-hidden="true">✍️</span>الرصد<small>رصد نقاط الطلاب</small></button><a class="opt" href="question.html"><span aria-hidden="true">❓</span>سؤال الأسبوع<small>وضع سؤال يظهر على شاشة العرض</small></a><button type="button" class="opt goldopt" id="goGold"><span aria-hidden="true">🏅</span>رصد البطائق الذهبية<small>بطاقة ذهبية = 100 نقطة</small></button></div></div></div>
+<div class="opts"><button type="button" class="opt" id="goRasd"><span aria-hidden="true">✍️</span>الرصد<small>رصد نقاط الطلاب</small></button><a class="opt" href="question.html"><span aria-hidden="true">❓</span>سؤال الأسبوع<small>وضع سؤال يظهر على شاشة العرض</small></a></div></div></div>
 <div id="gate"><div class="card"><img class="logo" src="logo.png" alt="وزارة التعليم"><h2>من الراصد الآن؟</h2><p class="muted">اختر اسمك للبدء في الرصد</p><div class="chips" id="gateList"><span class="skel" style="width:60%;height:44px"></span></div></div></div>
 <header>
   <img class="logo" src="logo.png" alt="وزارة التعليم" style="height:44px">
@@ -120,7 +120,7 @@ listenObservers(list=>{
   const act=list.filter(o=>o.active!==false);
   $("gateList").innerHTML=act.map(o=>`<button class="chip" data-o="${esc(o.name)}">${esc(o.name)}</button>`).join("");
 });
-$("gateList").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;observer=b.dataset.o;store.set("observer",observer);$("whoName").textContent=observer;$("gate").hidden=true;};
+$("gateList").onclick=e=>{if(GOLD)return;const b=e.target.closest(".chip");if(!b)return;observer=b.dataset.o;store.set("observer",observer);$("whoName").textContent=observer;$("gate").hidden=true;};
 if(window!==window.top){$("home").hidden=true;$("intro").remove();}
 else{ const d=document.querySelector("#intro .dust"); for(let i=0;i<26;i++){const e=document.createElement("i");e.style.left=(Math.random()*100)+"%";e.style.animationDuration=(7+Math.random()*8)+"s";e.style.animationDelay=(Math.random()*6)+"s";const s=1+Math.random()*3;e.style.width=e.style.height=s+"px";d.appendChild(e);}
 
@@ -147,8 +147,7 @@ else{ const d=document.querySelector("#intro .dust"); for(let i=0;i<26;i++){cons
     if(localStorage.getItem("fahd-mute")!=="1"){ const g=new Audio("fahd-greet.mp3"); g.preload="auto"; setTimeout(()=>{ const b=document.getElementById("fahd-btn"); g.onplay=()=>b&&b.classList.add("talking"); g.onended=g.onpause=()=>b&&b.classList.remove("talking"); g.play().catch(()=>{}); },1300); }
     const it=$("intro");it.classList.add("out");setTimeout(()=>it.remove(),800);}; }
 $("goRasd").onclick=()=>{$("home").hidden=true;};
-$("goGold").onclick=()=>{setGold();$("home").hidden=true;};
-if(/[?&]gold=1/.test(location.search)){setGold();$("home").hidden=true;}
+if(/[?&]gold=1/.test(location.search)&&window!==window.top){setGold();$("home").hidden=true;observer="المالك";$("whoName").textContent="المالك";$("gate").hidden=true;$("chg").hidden=true;}
 $("chg").onclick=()=>{$("gate").hidden=false;};
 // الصف والطلاب
 $("classes").innerHTML=CLASSES.map((c,i)=>`<button class="chip" data-i="${i}" aria-pressed="false">${esc(c)}</button>`).join("");
