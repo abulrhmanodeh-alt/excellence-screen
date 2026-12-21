@@ -53,6 +53,10 @@ dialog form{display:grid;gap:12px}dialog h3{font-size:20px}
 iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;background:var(--board)}
 .menu-btn{display:none}
 @media(max-width:900px){#app{grid-template-columns:1fr}aside{position:fixed;inset-block:0;inset-inline-start:0;width:250px;z-index:40;transform:translateX(100%);transition:transform .25s var(--ease-out)}aside.open{transform:none}.menu-btn{display:inline-flex}.grid2{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.content{padding:16px}}
+.tbl tr.gold td{background:linear-gradient(90deg,rgba(233,185,73,.22),rgba(233,185,73,.07));color:#ffe7a8;border-color:rgba(233,185,73,.35)}.tbl tr.gold td.p,.tbl tr.gold td.muted{color:#f6d77d}
+.nav[data-v="gold"]{color:#f6d77d}
+#v-gold iframe{border-color:#e9b949;box-shadow:0 0 0 1px rgba(233,185,73,.25)}
+#v-gold .card{border-color:rgba(233,185,73,.5);background:linear-gradient(180deg,rgba(233,185,73,.12),rgba(233,185,73,.03))}
 </style>
 </head>
 <body>
@@ -70,6 +74,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
     <div class="brand"><img class="logo" src="logo.png" alt=""><div>مسابقة التميز<div class="muted" style="font-size:12px">لوحة التحكم</div></div></div>
     <button class="nav" data-v="overview" aria-current="page">📊 نظرة عامة</button>
     <button class="nav" data-v="rasd">✍️ الرصد</button>
+    <button class="nav" data-v="gold">🏅 رصد البطائق الذهبية</button>
     <button class="nav" data-v="records">🗂️ السجلات</button>
     <button class="nav" data-v="students">🏅 الطلاب</button>
     <button class="nav" data-v="observers">👥 الرصّاد</button>
@@ -99,6 +104,7 @@ iframe{width:100%;height:78dvh;border:1px solid var(--edge);border-radius:14px;b
     </section>
 
     <section class="view" id="v-rasd"><iframe src="rasd.html" title="الرصد"></iframe></section>
+    <section class="view" id="v-gold"><div class="card" style="margin-bottom:14px"><h3 style="font-size:22px;color:#f6d77d">🏅 رصد البطائق الذهبية</h3><p class="muted" style="margin-top:6px">كل بطاقة ذهبية = 100 نقطة. عدد البطاقات المرصودة: <b id="goldCnt" class="num" style="color:#f6d77d">0</b></p></div><iframe src="rasd.html?gold=1" title="رصد البطائق الذهبية"></iframe><div class="card" style="padding:0;margin-top:14px"><div class="scroll"><table class="tbl"><thead><tr><th>الوقت</th><th>الطالب</th><th>الصف</th><th>النقاط</th><th>المعلم</th><th>الراصد</th></tr></thead><tbody id="goldBody"></tbody></table></div></div></section>
 
     <section class="view" id="v-records">
       <div class="filters">
@@ -244,7 +250,7 @@ onAuthStateChanged(auth,async u=>{
   $("auth").style.display="none"; $("app").style.display="grid"; $("me").textContent=u.email.replace("@excellence-school.app",""); if(!started){started=true;start(u.email.replace("@excellence-school.app",""));} });
 
 // ---- التنقل ----
-const titles={overview:"نظرة عامة",rasd:"الرصد",records:"السجلات",students:"الطلاب",observers:"الرصّاد",teachers:"المعلمون",question:"سؤال الأسبوع",honor:"التكريم",newyear:"نهاية العام",logs:"سجل العمليات"};
+const titles={overview:"نظرة عامة",rasd:"الرصد",gold:"رصد البطائق الذهبية",records:"السجلات",students:"الطلاب",observers:"الرصّاد",teachers:"المعلمون",question:"سؤال الأسبوع",honor:"التكريم",newyear:"نهاية العام",logs:"سجل العمليات"};
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v)); $("vTitle").textContent=titles[b.dataset.v]; $("side").classList.remove("open"); if(b.dataset.v==="logs")loadLogs(); });
 $("menu").onclick=()=>$("side").classList.toggle("open");
@@ -273,7 +279,8 @@ function recs(){
   const q=$("fq").value.trim(), c=$("fc").value, o=$("fo").value, s=$("fs").value;
   const obsNames=[...new Set(records.map(r=>r.observer).filter(Boolean))]; if($("fo").options.length-1!==obsNames.length){const v=$("fo").value;$("fo").length=1;obsNames.forEach(n=>$("fo").add(new Option(n,n)));$("fo").value=v;}
   const list=records.filter(r=>(!q||r.name.includes(q)||(r.teacher||"").includes(q))&&(!c||r.cls===c)&&(!o||r.observer===o)&&(!s||(s==="del"?r.deleted:!r.deleted))).sort((a,b)=>b.ts-a.ts);
-  $("recBody").innerHTML=list.slice(0,300).map(r=>`<tr class="${r.deleted?"del":""}"><td class="num muted">${fmtTime(r.ts)}</td><td>${esc(r.name)}</td><td>${esc(shortClass(r.cls))}</td><td class="p num">${r.points}</td><td>${esc(r.teacher)}</td><td>${esc(r.observer)}</td><td><span class="pill ${r.source}">${r.source==="site"?"الموقع":"الشيت"}</span></td><td style="white-space:nowrap">${r.deleted?`<button class="btn ghost sm" data-a="restore" data-id="${r.id}">استرجاع</button>`:`<button class="btn ghost sm" data-a="edit" data-id="${r.id}">تعديل</button> <button class="btn danger sm" data-a="del" data-id="${r.id}">حذف</button>`}</td></tr>`).join("")||'<tr><td colspan="8" class="muted">لا توجد نتائج</td></tr>';
+  if($("goldBody")){const G=records.filter(x=>x.gold&&!x.deleted).sort((a,b)=>b.ts-a.ts);$("goldCnt").textContent=G.length;$("goldBody").innerHTML=G.map(x=>"<tr class=\"gold\"><td class=\"num muted\">"+fmtTime(x.ts)+"</td><td>"+esc(x.name)+"</td><td>"+esc(shortClass(x.cls))+"</td><td class=\"p num\">🏅 "+x.points+"</td><td>"+esc(x.teacher)+"</td><td>"+esc(x.observer)+"</td></tr>").join("")||"<tr><td colspan=\"6\" class=\"muted\">لا توجد بطاقات ذهبية بعد</td></tr>";}
+  $("recBody").innerHTML=list.slice(0,300).map(r=>`<tr class="${r.deleted?"del":""} ${r.gold?"gold":""}"><td class="num muted">${fmtTime(r.ts)}</td><td>${esc(r.name)}</td><td>${esc(shortClass(r.cls))}</td><td class="p num">${r.gold?"🏅 ":""}${r.points}</td><td>${esc(r.teacher)}</td><td>${esc(r.observer)}</td><td><span class="pill ${r.source}">${r.source==="site"?"الموقع":"الشيت"}</span></td><td style="white-space:nowrap">${r.deleted?`<button class="btn ghost sm" data-a="restore" data-id="${r.id}">استرجاع</button>`:`<button class="btn ghost sm" data-a="edit" data-id="${r.id}">تعديل</button> <button class="btn danger sm" data-a="del" data-id="${r.id}">حذف</button>`}</td></tr>`).join("")||'<tr><td colspan="8" class="muted">لا توجد نتائج</td></tr>';
   $("recCount").textContent=`${list.length} رصد`+(list.length>300?" (يظهر آخر 300، استخدم البحث)":"");
 }
 ["fq","fc","fo","fs"].forEach(id=>$(id).addEventListener("input",recs));
@@ -325,7 +332,7 @@ $("tForm").onsubmit=async e=>{ e.preventDefault(); const n=$("tName").value.trim
 // ---- سجل العمليات ----
 const LT={create:["رصد","site"],edit:["تعديل","edit"],delete:["حذف","delete"],restore:["استرجاع","site"],observer:["الرصّاد","edit"],teacher:["المعلمون","edit"],sync:["مزامنة","sheet"],admin:["المدير","edit"]};
 async function loadLogs(){ $("logBody").innerHTML='<tr><td colspan="4"><span class="skel" style="display:block;height:22px"></span></td></tr>';
-  try{ const l=await recentLogs(300); $("logBody").innerHTML=l.map(x=>{const t=LT[x.type]||[x.type,""];return `<tr><td class="num muted" style="white-space:nowrap">${fmtTime(x.ts)}</td><td><span class="pill ${t[1]}">${t[0]}</span></td><td>${esc(x.by)}</td><td>${esc(x.detail)}</td></tr>`}).join("")||'<tr><td colspan="4" class="muted">لا توجد عمليات بعد</td></tr>'; }
+  try{ const l=await recentLogs(300); $("logBody").innerHTML=l.map(x=>{const t=LT[x.type]||[x.type,""];return `<tr class="${String(x.detail||"").startsWith("🏅")?"gold":""}"><td class="num muted" style="white-space:nowrap">${fmtTime(x.ts)}</td><td><span class="pill ${t[1]}">${t[0]}</span></td><td>${esc(x.by)}</td><td>${esc(x.detail)}</td></tr>`}).join("")||'<tr><td colspan="4" class="muted">لا توجد عمليات بعد</td></tr>'; }
   catch(e){ $("logBody").innerHTML=`<tr><td colspan="4" class="muted">تعذّر التحميل: ${esc(e.code||e.message)}</td></tr>`; } }
 
 // ---- المزامنة ----

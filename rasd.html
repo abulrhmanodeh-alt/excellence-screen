@@ -67,6 +67,15 @@ td.p{color:var(--mint);font-weight:800}
 @media (max-width:420px){#home .opts{grid-template-columns:1fr}}
 #done{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(6,18,21,.82);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s var(--ease-out)}#done.show{opacity:1;pointer-events:auto}#done .box{text-align:center;transform:scale(.92);transition:transform .3s var(--ease-out)}#done.show .box{transform:none}#done svg{width:150px;height:150px}#done circle{fill:none;stroke:var(--mint);stroke-width:6;stroke-dasharray:440;stroke-dashoffset:440}#done path{fill:none;stroke:var(--mint);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:110;stroke-dashoffset:110}#done.show circle{animation:dr .55s var(--ease-out) forwards}#done.show path{animation:dr .4s var(--ease-out) .45s forwards}@keyframes dr{to{stroke-dashoffset:0}}#done h2{font-size:30px;margin-top:14px}#done p{color:var(--chalk-2);font-weight:700;margin-top:6px;font-size:17px}
 @media(max-width:560px){.row2{grid-template-columns:1fr}header h1{font-size:17px}}
+#home .opt.goldopt{grid-column:1/-1;background:linear-gradient(180deg,#3a2c08,#1d1604);border-color:#e9b949;color:#ffe7a8}#home .opt.goldopt small{color:#e9c877}
+body.gold{--mint:#e9b949;--mint-soft:rgba(233,185,73,.16);background:radial-gradient(1200px 700px at 50% -10%,#3b2b07,#120d02 60%,#0a0701)!important}
+body.gold header{background:rgba(40,28,4,.94);border-color:rgba(233,185,73,.45)}body.gold header h1{color:#f6d77d}
+body.gold .card{background:linear-gradient(180deg,rgba(233,185,73,.12),rgba(233,185,73,.03));border-color:rgba(233,185,73,.5)}
+body.gold .chip[aria-pressed="true"]{background:linear-gradient(180deg,#f6d77d,#d6a43a);color:#2b1d00;border-color:#e9b949}
+body.gold .btn.go{background:linear-gradient(180deg,#f6d77d,#d6a43a);color:#2b1d00;border-color:#e9b949}
+body.gold input{border-color:rgba(233,185,73,.45)}
+.goldpts{font-size:24px;font-weight:800;color:#f6d77d;text-align:center;padding:14px;border-radius:14px;border:1px dashed #e9b949;background:rgba(233,185,73,.08)}
+tr.goldrow td{background:rgba(233,185,73,.16);color:#f6d77d}
 </style>
 </head>
 <body>
@@ -75,7 +84,7 @@ td.p{color:var(--mint);font-weight:800}
 <h1>متوسطة إبراهيم العبدالوهاب</h1><div class="line" aria-hidden="true"></div><p>مسابقة التميز</p>
 <button type="button" class="go" id="introGo">ابدأ</button></div></div>
 <div id="home"><div class="card"><img class="logo" src="logo.png" alt="وزارة التعليم"><h2 style="font-size:26px">وش تبي تسوي؟</h2>
-<div class="opts"><button type="button" class="opt" id="goRasd"><span aria-hidden="true">✍️</span>الرصد<small>رصد نقاط الطلاب</small></button><a class="opt" href="question.html"><span aria-hidden="true">❓</span>سؤال الأسبوع<small>وضع سؤال يظهر على شاشة العرض</small></a></div></div></div>
+<div class="opts"><button type="button" class="opt" id="goRasd"><span aria-hidden="true">✍️</span>الرصد<small>رصد نقاط الطلاب</small></button><a class="opt" href="question.html"><span aria-hidden="true">❓</span>سؤال الأسبوع<small>وضع سؤال يظهر على شاشة العرض</small></a><button type="button" class="opt goldopt" id="goGold"><span aria-hidden="true">🏅</span>رصد البطائق الذهبية<small>بطاقة ذهبية = 100 نقطة</small></button></div></div></div>
 <div id="gate"><div class="card"><img class="logo" src="logo.png" alt="وزارة التعليم"><h2>من الراصد الآن؟</h2><p class="muted">اختر اسمك للبدء في الرصد</p><div class="chips" id="gateList"><span class="skel" style="width:60%;height:44px"></span></div></div></div>
 <header>
   <img class="logo" src="logo.png" alt="وزارة التعليم" style="height:44px">
@@ -88,8 +97,9 @@ td.p{color:var(--mint);font-weight:800}
     <label class="label" for="search" style="position:absolute;width:1px;height:1px;overflow:hidden">بحث</label>
     <input id="search" placeholder="ابحث باسم الطالب…" style="margin-bottom:10px">
     <div class="chips" id="students"><span class="muted">اختر الصف أولاً</span></div></section>
-  <section class="card"><div class="step"><i>3</i>النقاط</div><div class="chips" id="quick" style="margin-bottom:10px"></div>
+  <section class="card" id="ptsCard"><div class="step"><i>3</i>النقاط</div><div class="chips" id="quick" style="margin-bottom:10px"></div>
     <input id="points" type="number" inputmode="numeric" min="10" max="50" placeholder="من 10 إلى 50" aria-label="عدد النقاط"></section>
+  <section class="card" id="goldCard" hidden><div class="step"><i>3</i>النقاط</div><div class="goldpts">🏅 بطاقة ذهبية — <b class="num">100</b> نقطة</div></section>
   <section class="card row2" style="align-items:start">
     <div><label class="label" for="tq">اسم المعلم</label><input id="tq" autocomplete="off" placeholder="ابحث باسم المعلم…" style="margin-bottom:10px"><div class="chips" id="tchips"></div><select id="teacher" hidden aria-hidden="true" tabindex="-1"><option value="">— اختر —</option></select></div>
     <div><span class="label">التاريخ (تلقائي)</span><div class="datev num" id="date"></div></div>
@@ -100,8 +110,10 @@ td.p{color:var(--mint);font-weight:800}
 <div id="done" role="status" aria-live="assertive"><div class="box"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="70"/><path d="M48 82 L71 104 L114 58"/></svg><h2>تم الرصد بنجاح</h2><p id="doneTxt"></p></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { $, esc, DATA, CLASSES, PTS_MIN, PTS_MAX, today, store, shortClass, submitRecord, listenRecords, listenObservers, listenTeachers } from "./app.js?v=4";
+import { $, esc, DATA, CLASSES, PTS_MIN, PTS_MAX, today, store, shortClass, submitRecord, listenRecords, listenObservers, listenTeachers, db, addLog } from "./app.js?v=4";
 let ci=-1, sel=new Set(), observer="";
+let GOLD=false; function setGold(){GOLD=true;document.body.classList.add("gold");$("ptsCard").hidden=true;$("goldCard").hidden=false;document.querySelector("header h1").textContent="🏅 رصد البطائق الذهبية";$("send").textContent="رصد البطاقة الذهبية (100 نقطة)";document.title="رصد البطائق الذهبية";}
+async function goldRecord({cls,name,teacher,observer}){const F=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");await F.addDoc(F.collection(db,"records"),{name,cls,points:100,date:today(),teacher,observer,source:"site",ts:Date.now(),deleted:false,gold:true});addLog("create",observer,"🏅 بطاقة ذهبية: "+name+" ‹"+shortClass(cls)+"› +100 — المعلم: "+teacher);return {mirrored:true};}
 let tt; function toast(t,bad){const e=$("toast");e.textContent=t;e.className="toast show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className="toast",3800);}
 // الراصد
 listenObservers(list=>{
@@ -135,6 +147,8 @@ else{ const d=document.querySelector("#intro .dust"); for(let i=0;i<26;i++){cons
     if(localStorage.getItem("fahd-mute")!=="1"){ const g=new Audio("fahd-greet.mp3"); g.preload="auto"; setTimeout(()=>{ const b=document.getElementById("fahd-btn"); g.onplay=()=>b&&b.classList.add("talking"); g.onended=g.onpause=()=>b&&b.classList.remove("talking"); g.play().catch(()=>{}); },1300); }
     const it=$("intro");it.classList.add("out");setTimeout(()=>it.remove(),800);}; }
 $("goRasd").onclick=()=>{$("home").hidden=true;};
+$("goGold").onclick=()=>{setGold();$("home").hidden=true;};
+if(/[?&]gold=1/.test(location.search)){setGold();$("home").hidden=true;}
 $("chg").onclick=()=>{$("gate").hidden=false;};
 // الصف والطلاب
 $("classes").innerHTML=CLASSES.map((c,i)=>`<button class="chip" data-i="${i}" aria-pressed="false">${esc(c)}</button>`).join("");
@@ -155,13 +169,13 @@ $("tchips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;$("teache
 const showD=()=>$("date").textContent=today(); showD(); setInterval(showD,60000);
 // الإرسال
 $("send").onclick=async()=>{
-  const pts=parseInt($("points").value,10), t=$("teacher").value;
+  const pts=GOLD?100:parseInt($("points").value,10), t=$("teacher").value;
   if(!observer) { $("gate").hidden=false; return; }
   if(ci<0) return toast("اختر الصف",1); if(!sel.size) return toast("اختر طالباً واحداً على الأقل",1);
-  if(!(pts>=PTS_MIN&&pts<=PTS_MAX)) return toast(`النقاط لازم تكون من ${PTS_MIN} إلى ${PTS_MAX}`,1); if(!t) return toast("اختر اسم المعلم",1);
+  if(!GOLD&&!(pts>=PTS_MIN&&pts<=PTS_MAX)) return toast(`النقاط لازم تكون من ${PTS_MIN} إلى ${PTS_MAX}`,1); if(!t) return toast("اختر اسم المعلم",1);
   store.set("teacher",t); const names=[...sel]; $("send").disabled=true; let ok=0,fail=0,noMirror=0;
-  for(const n of names){ try{ const r=await submitRecord({cls:CLASSES[ci],name:n,points:pts,teacher:t,observer}); ok++; if(!r.mirrored)noMirror++; }catch(e){ fail++; } $("send").textContent=`جارٍ الرصد… ${ok+fail}/${names.length}`; }
-  $("send").disabled=false; $("send").textContent="رصد النقاط";
+  for(const n of names){ try{ const r=GOLD?await goldRecord({cls:CLASSES[ci],name:n,teacher:t,observer}):await submitRecord({cls:CLASSES[ci],name:n,points:pts,teacher:t,observer}); ok++; if(!r.mirrored)noMirror++; }catch(e){ fail++; } $("send").textContent=`جارٍ الرصد… ${ok+fail}/${names.length}`; }
+  $("send").disabled=false; $("send").textContent=GOLD?"رصد البطاقة الذهبية (100 نقطة)":"رصد النقاط";
   if(fail) toast(`تعذّر رصد ${fail} من ${names.length}، تأكد من الإنترنت`,1);
   else { const dn=$("done"); $("doneTxt").textContent=`${pts} نقطة لـ ${names.length===1?names[0]:names.length+" طلاب"}`; dn.classList.remove("show"); void dn.offsetWidth; dn.classList.add("show"); setTimeout(()=>dn.classList.remove("show"),3000); sel.clear(); $("points").value=""; [...$("quick").children].forEach(x=>x.setAttribute("aria-pressed","false")); draw(); }
 };
@@ -169,7 +183,7 @@ $("send").onclick=async()=>{
 let seen=null;
 listenRecords(recs=>{
   const last=recs.filter(r=>!r.deleted).sort((a,b)=>b.ts-a.ts).slice(0,10);
-  $("recent").innerHTML=last.map(r=>`<tr class="${seen&&!seen.has(r.id)?"fresh":""}"><td>${esc(r.name)}</td><td>${esc(shortClass(r.cls))}</td><td class="p num">${r.points}</td><td>${esc(r.observer)}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">لا يوجد رصد بعد</td></tr>';
+  $("recent").innerHTML=last.map(r=>`<tr class="${seen&&!seen.has(r.id)?"fresh":""} ${r.gold?"goldrow":""}"><td>${esc(r.name)}</td><td>${esc(shortClass(r.cls))}</td><td class="p num">${r.gold?"🏅 ":""}${r.points}</td><td>${esc(r.observer)}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">لا يوجد رصد بعد</td></tr>';
   seen=new Set(recs.map(r=>r.id));
 },()=>{$("recent").innerHTML='<tr><td colspan="4" class="muted">تعذّر الاتصال</td></tr>';});
 </script>
