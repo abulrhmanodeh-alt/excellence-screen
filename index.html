@@ -164,11 +164,11 @@ function showStage(){
   } else if(idx===0){
     html=`<div class="hs"><img class="logo" src="logo.png" alt="وزارة التعليم"><div class="t1 gold">تكريم مسابقة التميز</div><div class="t2">مدرسة إبراهيم بن عبدالوهاب</div><div class="line" aria-hidden="true"></div><div class="t3">هنا يُصنع التميّز… وهنا نكرّم صُنّاعه<br>فخورون بكم يا فرسان العلم والأخلاق</div></div>`;
   } else {
-    const s=t[idx-2], i=idx-2, top=i<5;
+    const s=t[idx-2], pos=idx-2, i=t.findIndex(x=>x.points===s.points), dup=i<pos, top=i<5;
     const pz=top
       ? `<div class="pz"><div class="ic">💰</div><div class="v">${CASH[i]} ريال</div><div class="n">جائزة نقدية</div></div><div class="pz"><div class="ic">🕋</div><div class="v">تذكرة عمرة</div><div class="n">له ولوالده</div></div>`
       : `<div class="pz"><div class="ic">💰</div><div class="v">50 ريال</div><div class="n">جائزة نقدية</div></div><div class="pz"><div class="ic">🏷️</div><div class="v">خصم 20٪</div><div class="n">قسيمة خصم</div></div>`;
-    html=`<div class="hs"><div class="rank ${i<3?"r"+(i+1):"rx"}">المركز <b class="num">${i+1}</b> ${ORD[i]}</div><div class="nm">${esc(s.name)}</div><div class="meta">${esc(s.short)} · <span class="num">${s.points}</span> نقطة</div><div class="prizes">${pz}</div><div class="foot">تكريم مسابقة التميز — مدرسة إبراهيم بن عبدالوهاب</div></div>`;
+    html=`<div class="hs"><div class="rank ${i<3?"r"+(i+1):"rx"}">المركز <b class="num">${i+1}</b> ${ORD[i]}${dup?" مكرر":""}</div><div class="nm">${esc(s.name)}</div><div class="meta">${esc(s.short)} · <span class="num">${s.points}</span> نقطة</div><div class="prizes">${pz}</div><div class="foot">تكريم مسابقة التميز — مدرسة إبراهيم بن عبدالوهاب</div></div>`;
   }
   const key=(P4?"p4":idx)+"|"+((!P4&&(idx===1||idx===SUP||idx===END))?"vid"+idx:html); if(key!==HKEY){ HKEY=key; $("hsBody").innerHTML=html;
     const v=$("hv"); if(v){ const b=$("hvPlay"); b.onclick=()=>{v.muted=PREV;v.play();b.hidden=true}; v.play().catch(()=>{ if(!PREV){ b.hidden=false; } else { v.muted=true; v.play().catch(()=>{}); } }); } }
