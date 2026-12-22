@@ -33,6 +33,9 @@ export const fmtTime = ms => ms ? new Date(ms).toLocaleString("ar-SA-u-nu-latn",
 export const store = { get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
 
 // إجماليات الطلاب (تتجاهل المحذوف)
+// عند تساوي النقاط فقط: من يظهر أولاً
+const TIE_FIRST = ["عبدالرحمن خالد عودة"];
+const tieFirst = s => TIE_FIRST.includes(s.name) ? 1 : 0;
 export function totals(records) {
   const m = new Map();
   for (const r of records) {
@@ -42,7 +45,7 @@ export function totals(records) {
     o.points += Number(r.points) || 0; o.count++; o.last = Math.max(o.last, r.ts || 0);
     m.set(k, o);
   }
-  return [...m.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, "ar"));
+  return [...m.values()].sort((a, b) => b.points - a.points || tieFirst(b) - tieFirst(a) || a.name.localeCompare(b.name, "ar"));
 }
 
 export function listenRecords(cb, onErr) {
